@@ -42,6 +42,26 @@
                     </ul>
                 </div>
 
+                <div class="bloc">
+                    <h2>Séances</h2>
+                    <div class="actions">
+                        <a th:href="@{/seances/nouvelle(filmId=${film.id})}" class="btn btn-primary">Ajouter une séance</a>
+                    </div>
+                    <p class="vide" th:if="${seances.isEmpty()}">Aucune séance programmée pour ce film</p>
+                    <table class="tableau" th:unless="${seances.isEmpty()}">
+                        <tr>
+                            <th>Date</th><th>Salle</th><th>Version</th><th>Prix</th><th></th>
+                        </tr>
+                        <tr th:each="seance : ${seances}">
+                            <td th:text="${#temporals.format(seance.dateHeureDebut, 'dd/MM/yyyy HH:mm')}">01/01/2026 20:30</td>
+                            <td th:text="${seance.salle.nom}">Salle 1</td>
+                            <td th:text="${seance.version}">VF</td>
+                            <td th:text="${seance.prix} + ' €'">10 €</td>
+                            <td><a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a></td>
+                        </tr>
+                    </table>
+                </div>
+
                 <div class="actions">
                     <a th:href="@{/films/modifierFilm(id=${film.id})}" class="btn btn-primary">Modifier</a>
                     <form th:action="@{/films/supprimer}" method="post">

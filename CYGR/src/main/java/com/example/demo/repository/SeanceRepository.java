@@ -11,6 +11,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SeanceRepository extends JpaRepository<Seance, Long> {
     List<Seance> findAllByOrderByDateHeureDebutAsc();
 
+    List<Seance> findBySalleIdOrderByDateHeureDebutAsc(Long salleId);
+
+    List<Seance> findByFilmIdOrderByDateHeureDebutAsc(Long filmId);
+
     // Fonction qui permet de récupérer toutes les séances dont la date de début est comprise entre les deux dates passées en paramètre
     List<Seance> findByDateHeureDebutBetween(LocalDateTime debut, LocalDateTime fin);
 

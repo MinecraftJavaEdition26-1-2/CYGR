@@ -33,6 +33,14 @@ public class SeanceService {
         return seanceRepository.findAllByOrderByDateHeureDebutAsc();
     }
 
+    public List<Seance> findBySalle(Long salleId){
+        return seanceRepository.findBySalleIdOrderByDateHeureDebutAsc(salleId);
+    }
+
+    public List<Seance> findByFilm(Long filmId){
+        return seanceRepository.findByFilmIdOrderByDateHeureDebutAsc(filmId);
+    }
+
     public Optional<Seance> findById(Long id){
         return seanceRepository.findById(id);
     }

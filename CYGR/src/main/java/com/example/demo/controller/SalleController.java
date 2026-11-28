@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.demo.entity.Salle;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.service.SalleService;
+import com.example.demo.service.SeanceService;
 import jakarta.validation.Valid;
 
 @Controller
@@ -21,9 +22,11 @@ import jakarta.validation.Valid;
 public class SalleController {
 
     private final SalleService salleService;
+    private final SeanceService seanceService;
 
-    public SalleController(SalleService salleService){
+    public SalleController(SalleService salleService, SeanceService seanceService){
         this.salleService = salleService;
+        this.seanceService = seanceService;
     }
 
     @GetMapping
@@ -76,6 +79,7 @@ public class SalleController {
         Salle salle = salleService.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salle introuvable"));
         model.addAttribute("salle", salle);
+        model.addAttribute("seances", seanceService.findBySalle(id));
         return "salles/fiche";
     }
 }

@@ -14,6 +14,7 @@ import com.example.demo.entity.Film;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.service.FilmService;
 import com.example.demo.service.ActeurService;
+import com.example.demo.service.SeanceService;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -28,11 +29,14 @@ public class FilmController {
     private final ActeurController acteurController;
     private final FilmService filmService;
     private final ActeurService acteurService;
+    private final SeanceService seanceService;
 
-    public FilmController(FilmService filmService, ActeurService acteurService, ActeurController acteurController){
+    public FilmController(FilmService filmService, ActeurService acteurService, ActeurController acteurController,
+                          SeanceService seanceService){
         this.filmService = filmService;
         this.acteurService = acteurService;
         this.acteurController = acteurController;
+        this.seanceService = seanceService;
     }
 
     @GetMapping //GET /films
@@ -45,6 +49,7 @@ public class FilmController {
     public String detail(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("film", filmService.findById(id));
+            model.addAttribute("seances", seanceService.findByFilm(id));
         } catch (RegleMetierException e) {
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
             return "redirect:/films"; // film introuvable : retour à la liste avec le message

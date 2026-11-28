@@ -41,8 +41,11 @@ public class SeanceController {
     }
 
     @GetMapping("/nouvelle")
-    public String nouvelle(Model model){
+    public String nouvelle(@RequestParam(required = false) Long filmId, @RequestParam(required = false) Long salleId,
+                           Model model){
         model.addAttribute("seance", new Seance());
+        model.addAttribute("filmId", filmId);
+        model.addAttribute("salleId", salleId);
         ajouterListes(model);
         return "seances/formulaire";
     }
