@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.example.demo.entity.Acteur;
 import com.example.demo.entity.Film;
+import com.example.demo.entity.Seance;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.service.FilmService;
 import com.example.demo.service.ActeurService;
@@ -49,7 +50,9 @@ public class FilmController {
     public String detail(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("film", filmService.findById(id));
-            model.addAttribute("seances", seanceService.findByFilm(id));
+            List<Seance> seances = seanceService.findByFilm(id);
+            model.addAttribute("seances", seances);
+            model.addAttribute("places", seanceService.placesRestantesParSeance(seances));
         } catch (RegleMetierException e) {
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
             return "redirect:/films"; // film introuvable : retour à la liste avec le message

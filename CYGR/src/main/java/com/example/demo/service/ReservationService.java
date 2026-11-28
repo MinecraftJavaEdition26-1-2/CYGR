@@ -28,20 +28,22 @@ public class ReservationService {
     private final SeanceRepository seanceRepository;
     private final ClientRepository clientRepository;
     private final CarteFideliteService carteFideliteService;
+    private final SeanceService seanceService;
 
     public ReservationService(ReservationRepository reservationRepository, SeanceRepository seanceRepository,
-                              ClientRepository clientRepository, CarteFideliteService carteFideliteService) {
+                              ClientRepository clientRepository, CarteFideliteService carteFideliteService,
+                              SeanceService seanceService) {
         this.reservationRepository = reservationRepository;
         this.seanceRepository = seanceRepository;
         this.clientRepository = clientRepository;
         this.carteFideliteService = carteFideliteService;
+        this.seanceService = seanceService;
     }
 
 
     //nb place restante pour cette sceance
     public int placesRestantes(Seance seance) {
-        Long reservees = reservationRepository.totalPlaces(seance.getId());
-        return seance.getSalle().getCapacite() - reservees.intValue();
+        return seanceService.placesRestantes(seance);
     }
 
     @Transactional

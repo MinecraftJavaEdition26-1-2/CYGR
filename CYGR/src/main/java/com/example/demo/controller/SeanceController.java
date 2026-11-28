@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,7 +38,9 @@ public class SeanceController {
 
     @GetMapping
     public String liste(Model model){
-        model.addAttribute("seances", seanceService.findAll());
+        List<Seance> seances = seanceService.findAll();
+        model.addAttribute("seances", seances);
+        model.addAttribute("places", seanceService.placesRestantesParSeance(seances));
         return "seances/liste";
     }
 

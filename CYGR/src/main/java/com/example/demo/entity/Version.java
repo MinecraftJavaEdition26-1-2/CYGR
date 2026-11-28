@@ -1,6 +1,16 @@
 package com.example.demo.entity;
 
 public enum Version {
-    VF,
-    VO
+    VF("VF"),
+    VO("VOST");
+
+    private final String libelle;
+
+    Version(String libelle) {
+        this.libelle = libelle;
+    }
+
+    public String getLibelle() {
+        return libelle;
+    }
 }

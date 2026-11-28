@@ -50,7 +50,7 @@
             <div class="champ">
                 <label for="version">Version</label>
                 <select id="version" required th:field="*{version}">
-                    <option th:each="version : ${versions}" th:value="${version}" th:text="${version}">VF</option>
+                    <option th:each="version : ${versions}" th:value="${version}" th:text="${version.libelle}">VF</option>
                 </select>
                 <p class="message erreur" th:if="${#fields.hasErrors('version')}" th:errors="*{version}"></p>
             </div>

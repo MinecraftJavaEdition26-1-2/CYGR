@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.demo.entity.Salle;
+import com.example.demo.entity.Seance;
+import java.util.List;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.service.SalleService;
 import com.example.demo.service.SeanceService;
@@ -79,7 +81,9 @@ public class SalleController {
         Salle salle = salleService.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Salle introuvable"));
         model.addAttribute("salle", salle);
-        model.addAttribute("seances", seanceService.findBySalle(id));
+        List<Seance> seances = seanceService.findBySalle(id);
+        model.addAttribute("seances", seances);
+        model.addAttribute("places", seanceService.placesRestantesParSeance(seances));
         return "salles/fiche";
     }
 }

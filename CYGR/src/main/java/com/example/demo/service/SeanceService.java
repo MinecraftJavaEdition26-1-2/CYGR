@@ -11,11 +11,15 @@ import com.example.demo.repository.SalleRepository;
 import com.example.demo.repository.SeanceRepository;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
 public class SeanceService {
+
+    public static final int NETTOYAGE_MINUTES = 15;
 
     private final SeanceRepository seanceRepository;
     private final FilmRepository filmRepository;
@@ -44,6 +48,19 @@ public class SeanceService {
 
     public Optional<Seance> findById(Long id){
         return seanceRepository.findById(id);
+    }
+
+    public int placesRestantes(Seance seance){
+        Long placesReservees = reservationRepository.totalPlaces(seance.getId());
+        return seance.getSalle().getCapacite() - placesReservees.intValue();
+    }
+
+    public Map<Long, Integer> placesRestantesParSeance(List<Seance> seances){
+        Map<Long, Integer> places = new HashMap<>();
+        for (Seance seance : seances) {
+            places.put(seance.getId(), placesRestantes(seance));
+        }
+        return places;
     }
 
     public Seance save(Seance seance){
@@ -83,7 +100,8 @@ public class SeanceService {
                 DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
                 throw new RegleMetierException(salle.getNom() + " est déjà occupée par la séance de "
                         + autre.getFilm().getNom() + " du " + debutAutre.format(format)
-                        + " (fin à " + finAutre.format(DateTimeFormatter.ofPattern("HH:mm")) + ")");
+                        + " (salle libre à " + finAutre.format(DateTimeFormatter.ofPattern("HH:mm"))
+                        + ", nettoyage compris)");
             }
         }
 
@@ -97,7 +115,7 @@ public class SeanceService {
             throw new RegleMetierException("La durée du film " + film.getNom()
                     + " n'est pas renseignée : impossible de vérifier les chevauchements");
         }
-        return debut.plusMinutes(film.getDuree());
+        return debut.plusMinutes(film.getDuree() + NETTOYAGE_MINUTES);
     }
 
     public void deleteById(Long id){
