@@ -10,6 +10,7 @@ import com.example.demo.repository.ReservationRepository;
 import com.example.demo.repository.SalleRepository;
 import com.example.demo.repository.SeanceRepository;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -68,9 +69,35 @@ public class SeanceService {
             }
         }
 
+        LocalDateTime debut = seance.getDateHeureDebut();
+        LocalDateTime fin = calculerFin(debut, film);
+
+        for (Seance autre : seanceRepository.findBySalleIdOrderByDateHeureDebutAsc(salle.getId())) {
+            if (autre.getId().equals(seance.getId())) {
+                continue;
+            }
+            LocalDateTime debutAutre = autre.getDateHeureDebut();
+            LocalDateTime finAutre = calculerFin(debutAutre, autre.getFilm());
+
+            if (debut.isBefore(finAutre) && debutAutre.isBefore(fin)) {
+                DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+                throw new RegleMetierException(salle.getNom() + " est déjà occupée par la séance de "
+                        + autre.getFilm().getNom() + " du " + debutAutre.format(format)
+                        + " (fin à " + finAutre.format(DateTimeFormatter.ofPattern("HH:mm")) + ")");
+            }
+        }
+
         seance.setFilm(film);
         seance.setSalle(salle);
         return seanceRepository.save(seance);
+    }
+
+    private LocalDateTime calculerFin(LocalDateTime debut, Film film){
+        if (film.getDuree() == null) {
+            throw new RegleMetierException("La durée du film " + film.getNom()
+                    + " n'est pas renseignée : impossible de vérifier les chevauchements");
+        }
+        return debut.plusMinutes(film.getDuree());
     }
 
     public void deleteById(Long id){
