@@ -29,15 +29,17 @@ public class ReservationService {
     private final ClientRepository clientRepository;
     private final CarteFideliteService carteFideliteService;
     private final SeanceService seanceService;
+    private final TarifService tarifService;
 
     public ReservationService(ReservationRepository reservationRepository, SeanceRepository seanceRepository,
                               ClientRepository clientRepository, CarteFideliteService carteFideliteService,
-                              SeanceService seanceService) {
+                              SeanceService seanceService, TarifService tarifService) {
         this.reservationRepository = reservationRepository;
         this.seanceRepository = seanceRepository;
         this.clientRepository = clientRepository;
         this.carteFideliteService = carteFideliteService;
         this.seanceService = seanceService;
+        this.tarifService = tarifService;
     }
 
 
@@ -79,7 +81,7 @@ public class ReservationService {
         reservation.setSeance(seance);
         reservation.setNombrePlaces(nombrePlaces);
         reservation.setPlaceOfferte(placeOfferte);
-        reservation.setPrixTotal(seance.getPrix().multiply(BigDecimal.valueOf(placesPayantes)));
+        reservation.setPrixTotal(tarifService.prixPlace(seance, client).multiply(BigDecimal.valueOf(placesPayantes)));
         reservation.setDateReservation(LocalDateTime.now());
         return reservationRepository.save(reservation);
     }
