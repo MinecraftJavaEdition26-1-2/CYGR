@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import com.example.demo.entity.Film;
 import com.example.demo.entity.Salle;
@@ -11,7 +12,10 @@ import com.example.demo.repository.SalleRepository;
 import com.example.demo.repository.SeanceRepository;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -48,6 +52,23 @@ public class SeanceService {
 
     public Optional<Seance> findById(Long id){
         return seanceRepository.findById(id);
+    }
+
+    public Map<Salle, List<Seance>> planning(LocalDateTime debut, LocalDateTime fin){
+        List<Seance> seances = new ArrayList<>(seanceRepository.findByDateHeureDebutBetween(debut, fin));
+        seances.sort(Comparator.comparing(Seance::getDateHeureDebut));
+
+        Map<Salle, List<Seance>> planning = new LinkedHashMap<>();
+        for (Salle salle : salleRepository.findAll(Sort.by("nom"))) {
+            List<Seance> seancesDeLaSalle = new ArrayList<>();
+            for (Seance seance : seances) {
+                if (seance.getSalle().getId().equals(salle.getId())) {
+                    seancesDeLaSalle.add(seance);
+                }
+            }
+            planning.put(salle, seancesDeLaSalle);
+        }
+        return planning;
     }
 
     public int placesRestantes(Seance seance){
