@@ -152,7 +152,16 @@ public class SeanceService {
         return debut.plusMinutes(film.getDuree() + NETTOYAGE_MINUTES);
     }
 
-    public void deleteById(Long id){
-        seanceRepository.deleteById(id);
+    public void supprimer(Long id){
+        Seance seance = seanceRepository.findById(id)
+            .orElseThrow(() -> new RegleMetierException("Séance introuvable"));
+
+        if (!seance.getReservations().isEmpty()) {
+            throw new RegleMetierException("Impossible de supprimer la séance de " + seance.getFilm().getNom()
+                    + " du " + seance.getDateHeureDebut().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm"))
+                    + " : elle a " + seance.getReservations().size() + " réservation(s)");
+        }
+
+        seanceRepository.delete(seance);
     }
 }

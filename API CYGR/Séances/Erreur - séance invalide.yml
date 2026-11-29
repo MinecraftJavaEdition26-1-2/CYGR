@@ -1,0 +1,25 @@
+info:
+  name: Erreur - séance invalide
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseURL}}/api/v1/seances"
+  body:
+    type: json
+    data: '{ "prix": -5, "version": "VF", "salleId": 1 }'
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

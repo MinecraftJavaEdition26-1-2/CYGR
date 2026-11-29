@@ -1,0 +1,22 @@
+info:
+  name: Erreur - séance introuvable
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseURL}}/api/v1/seances/999"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

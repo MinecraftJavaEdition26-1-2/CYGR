@@ -1,0 +1,29 @@
+info:
+  name: Créer une séance
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseURL}}/api/v1/seances"
+  body:
+    type: json
+    data: '{ "dateHeureDebut": "2027-01-15T20:00", "prix": 10.00, "version": "VO", "filmId": 6, "salleId": 1 }'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("seanceId", res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
