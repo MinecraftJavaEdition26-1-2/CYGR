@@ -50,6 +50,19 @@ public class SeanceService {
         return seanceRepository.findByFilmIdOrderByDateHeureDebutAsc(filmId);
     }
 
+    public List<Seance> rechercher(Long salleId, Long filmId){
+        if (salleId != null && filmId != null) {
+            return seanceRepository.findBySalleIdAndFilmIdOrderByDateHeureDebutAsc(salleId, filmId);
+        }
+        if (salleId != null) {
+            return findBySalle(salleId);
+        }
+        if (filmId != null) {
+            return findByFilm(filmId);
+        }
+        return findAll();
+    }
+
     public Optional<Seance> findById(Long id){
         return seanceRepository.findById(id);
     }
