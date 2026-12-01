@@ -49,11 +49,14 @@ public class ClientService {
 
     // Connexion : matches() re-hashe le mot de passe saisi avec le salt du hash stocké et compare
     public Client connecter(String email, String motDePasse) {
+        // On vérifie le mail
         Client client = clientRepository.findByEmail(email)
                 .orElseThrow(() -> new RegleMetierException("Email ou mot de passe incorrect"));
+        // On vérifie le mot de passe
         if (!passwordEncoder.matches(motDePasse, client.getMotDePasse())) {
             throw new RegleMetierException("Email ou mot de passe incorrect");
         }
+        // Si on arrive jusque ici le client est valide on le renvoie
         return client;
     }
 
