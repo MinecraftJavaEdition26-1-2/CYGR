@@ -1,13 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="https://thymeleaf.org">
 <head>
-    <!-- CSS de Bootstrap : à inclure AVANT style.css pour que le style du site reste prioritaire -->
     <link th:fragment="css" rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
 </head>
 <body>
-    <!-- Fenêtre de confirmation, à inclure en bas de page.
-         Pour l'ouvrir, le bouton est placé dans le formulaire à envoyer, avec :
-         type="button" data-bs-toggle="modal" data-bs-target="#modaleConfirmation" data-bs-message="La question ?" -->
+    <!-- Fenêtre de confirmation -->
     <th:block th:fragment="confirmation">
         <div class="modal fade" id="modaleConfirmation" data-bs-theme="dark" tabindex="-1"
              aria-labelledby="modaleTitre" aria-describedby="modaleMessage" aria-hidden="true">
