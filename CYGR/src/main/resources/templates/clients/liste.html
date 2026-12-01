@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des clients</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -35,12 +36,14 @@
                 </div>
                 <span class="age" th:if="${client.etudiant}">Étudiant</span>
                 <a th:href="@{/clients/{id}/modifier(id=${client.id})}" class="btn">Modifier</a>
-                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post"
-                      onsubmit="return confirm('Supprimer ce client ?')">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#modaleConfirmation" data-bs-message="Supprimer ce client ?">Supprimer</button>
                 </form>
             </div>
         </div>
     </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
 </body>
 </html>

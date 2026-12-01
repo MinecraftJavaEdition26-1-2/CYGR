@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fiche client</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -16,9 +17,9 @@
             <h1 th:text="${client.prenom + ' ' + client.nom}">Fiche client</h1>
             <div class="actions">
                 <a th:href="@{/clients/{id}/modifier(id=${client.id})}" class="btn">Modifier</a>
-                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post"
-                      onsubmit="return confirm('Supprimer ce client ?')">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#modaleConfirmation" data-bs-message="Supprimer ce client ?">Supprimer</button>
                 </form>
             </div>
         </div>
@@ -72,8 +73,9 @@
                     <td>
                         <form th:if="${r.statut.name() == 'CONFIRMEE'}"
                               th:action="@{/clients/{id}/reservations/{rid}/annuler(id=${client.id}, rid=${r.id})}"
-                              method="post" onsubmit="return confirm('Annuler cette réservation ?')">
-                            <button type="submit" class="btn btn-danger">Annuler</button>
+                              method="post">
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#modaleConfirmation" data-bs-message="Annuler cette réservation ?">Annuler</button>
                         </form>
                     </td>
                 </tr>
@@ -114,5 +116,7 @@
             </form>
         </div>
     </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
 </body>
 </html>

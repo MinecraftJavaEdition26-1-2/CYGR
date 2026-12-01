@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${salle.nom}">Fiche de la salle</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -16,9 +17,9 @@
             <h1 th:text="${salle.nom}">Nom de la salle</h1>
             <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/salles/{id}/modifier(id=${salle.id})}" class="btn">Modifier la salle</a>
-                <form th:action="@{/salles/{id}/supprimer(id=${salle.id})}" method="post"
-                      onsubmit="return confirm('Supprimer cette salle ?')">
-                    <button type="submit" class="btn btn-danger">Supprimer la salle</button>
+                <form th:action="@{/salles/{id}/supprimer(id=${salle.id})}" method="post">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#modaleConfirmation" data-bs-message="Supprimer cette salle ?">Supprimer la salle</button>
                 </form>
             </div>
         </div>
@@ -51,5 +52,7 @@
             </table>
         </div>
     </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
 </body>
 </html>
