@@ -21,6 +21,7 @@ public class Client {
     private String nom;
     private String prenom;
     private String email;
+    private String motDePasse;
 
     @Past
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)

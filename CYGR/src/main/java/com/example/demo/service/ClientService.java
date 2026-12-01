@@ -2,9 +2,11 @@ package com.example.demo.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.dto.InscriptionRequest;
 import com.example.demo.entity.Client;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.exception.exception.RessourceIntrouvableException;
@@ -14,9 +16,36 @@ import com.example.demo.repository.ClientRepository;
 public class ClientService {
     
     private final ClientRepository clientRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public ClientService(ClientRepository clientRepository){
+    public ClientService(ClientRepository clientRepository, PasswordEncoder passwordEncoder){
         this.clientRepository = clientRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    // Inscription : on hashe le mot de passe avant de l'enregistrer
+    public Client inscrire(InscriptionRequest dto) {
+        if (clientRepository.existsByEmail(dto.getEmail())) {
+            throw new RegleMetierException("Cet email est déjà utilisé");
+        }
+        Client client = new Client();
+        client.setNom(dto.getNom());
+        client.setPrenom(dto.getPrenom());
+        client.setEmail(dto.getEmail());
+        client.setDateNaissance(dto.getDateNaissance());
+        client.setEtudiant(dto.isEtudiant());
+        client.setMotDePasse(passwordEncoder.encode(dto.getMotDePasse()));
+        return clientRepository.save(client);
+    }
+
+    // Connexion : matches() re-hashe le mot de passe saisi avec le salt du hash stocké et compare
+    public Client connecter(String email, String motDePasse) {
+        Client client = clientRepository.findByEmail(email)
+                .orElseThrow(() -> new RegleMetierException("Email ou mot de passe incorrect"));
+        if (!passwordEncoder.matches(motDePasse, client.getMotDePasse())) {
+            throw new RegleMetierException("Email ou mot de passe incorrect");
+        }
+        return client;
     }
 
     public List<Client> findAll(){

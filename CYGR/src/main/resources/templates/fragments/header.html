@@ -12,6 +12,13 @@
                 <a th:href="@{/salles}">Salles</a>
                 <a th:href="@{/seances}">Séances</a>
             </nav>
+            <!-- à droite : connexion ou déconnexion selon la session -->
+            <nav class="nav nav-compte">
+                <a th:if="${session.clientId == null}" th:href="@{/login}" class="btn btn-primary">Connexion</a>
+                <span th:unless="${session.clientId == null}" class="bienvenue"
+                      th:text="|Bienvenue, ${session.clientNom} !|">Bienvenue</span>
+                <a th:unless="${session.clientId == null}" th:href="@{/logout}">Déconnexion</a>
+            </nav>
         </div>
     </header>
 </body>

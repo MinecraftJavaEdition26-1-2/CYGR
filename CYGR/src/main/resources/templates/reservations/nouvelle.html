@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réserver</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/films/detail(id=${film.id})}" class="retour">← Retour au film</a>
+
+        <div class="page-head">
+            <h1 th:text="|Réserver : ${film.nom}|">Réserver</h1>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <p class="vide" th:if="${seances.isEmpty()}">Aucune séance à venir pour ce film</p>
+
+        <form class="formulaire" th:unless="${seances.isEmpty()}" th:action="@{/reservations}" method="post">
+            <input type="hidden" name="filmId" th:value="${film.id}">
+            <div class="champ">
+                <label for="seanceId">Séance</label>
+                <select id="seanceId" name="seanceId" required>
+                    <option th:each="s : ${seances}" th:value="${s.id}"
+                            th:text="|${#temporals.format(s.dateHeureDebut, 'dd/MM HH:mm')} – ${s.salle.nom} – ${s.prix} € – ${placesRestantes[s.id]} place(s) restante(s)|">
+                    </option>
+                </select>
+            </div>
+            <div class="champ">
+                <label for="nombrePlaces">Nombre de places</label>
+                <input id="nombrePlaces" type="number" name="nombrePlaces" min="1" value="1" required>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Réserver</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

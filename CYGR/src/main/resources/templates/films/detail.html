@@ -32,7 +32,7 @@
 
                 <div class="bloc">
                     <h2>Acteurs</h2>
-                    <a th:href="@{/films/ajouterActeur(id=${film.id})}">Ajouter un acteur</a>
+                    <a th:if="${session.admin}" th:href="@{/films/ajouterActeur(id=${film.id})}">Ajouter un acteur</a>
                     <p class="vide" th:if="${film.acteurs.isEmpty()}">Aucun acteur dans ce film</p>
                     <ul class="liste-acteurs">
                         <li th:each="acteur : ${film.acteurs}">
@@ -64,8 +64,11 @@
                 </div>
 
                 <div class="actions">
-                    <a th:href="@{/films/modifierFilm(id=${film.id})}" class="btn btn-primary">Modifier</a>
-                    <form th:action="@{/films/supprimer}" method="post">
+                    <!-- visible par tous : sans connexion, la page de réservation renvoie vers /login -->
+                    <a th:href="@{/reservations/nouvelle(filmId=${film.id})}" class="btn btn-primary">Réserver</a>
+                    <!-- réservé à l'admin -->
+                    <a th:if="${session.admin}" th:href="@{/films/modifierFilm(id=${film.id})}" class="btn">Modifier</a>
+                    <form th:if="${session.admin}" th:action="@{/films/supprimer}" method="post">
                         <input type="hidden" name="id" th:value="${film.id}">
                         <button type="submit" class="btn btn-danger">Supprimer</button>
                     </form>
