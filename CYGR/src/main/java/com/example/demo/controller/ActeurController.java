@@ -3,7 +3,6 @@ package com.example.demo.controller;
 import com.example.demo.entity.Acteur;
 import com.example.demo.entity.Film;
 import com.example.demo.exception.RegleMetierException;
-import com.example.demo.repository.ActeurRepository;
 import com.example.demo.service.ActeurService;
 
 import java.util.List;
@@ -22,12 +21,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/acteurs")
 public class ActeurController {
 
-    private final ActeurRepository acteurRepository;
     private final ActeurService acteurService;
 
-    public ActeurController(ActeurService acteurService, ActeurRepository acteurRepository){
+    public ActeurController(ActeurService acteurService){
         this.acteurService = acteurService;
-        this.acteurRepository = acteurRepository;
     }
 
     @GetMapping 
