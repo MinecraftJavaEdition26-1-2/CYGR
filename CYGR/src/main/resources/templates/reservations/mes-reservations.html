@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes réservations</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Mes réservations</h1>
+            <a th:href="@{/films}" class="btn btn-primary">Réserver un film</a>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <p class="vide" th:if="${reservations.isEmpty()}">Vous n'avez encore rien réservé</p>
+
+        <table class="tableau" th:unless="${reservations.isEmpty()}">
+            <tr>
+                <th>Film</th><th>Séance</th><th>Salle</th><th>Places</th><th>Prix</th><th>Statut</th><th></th>
+            </tr>
+            <tr th:each="r : ${reservations}">
+                <td><a th:href="@{/films/detail(id=${r.seance.film.id})}" th:text="${r.seance.film.nom}">Film</a></td>
+                <td th:text="${#temporals.format(r.seance.dateHeureDebut, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${r.seance.salle.nom}"></td>
+                <td>
+                    <span th:text="${r.nombrePlaces}"></span>
+                    <span th:if="${r.placeOfferte}"> (dont 1 offerte)</span>
+                </td>
+                <td th:text="${r.prixTotal} + ' €'"></td>
+                <td th:text="${r.statut.name() == 'CONFIRMEE'} ? 'Confirmée' : 'Annulée'"></td>
+                <td>
+                    <form th:if="${r.statut.name() == 'CONFIRMEE'}"
+                          th:action="@{/reservations/{id}/annuler(id=${r.id})}" method="post"
+                          onsubmit="return confirm('Annuler cette réservation ?')">
+                        <button type="submit" class="btn btn-danger">Annuler</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </main>
+</body>
+</html>

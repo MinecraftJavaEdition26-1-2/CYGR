@@ -19,7 +19,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(adminInterceptor)
                 // tout est réservé à l'admin (ajout, modification, suppression)...
-                .addPathPatterns("/films/**", "/acteurs/**", "/salles/**", "/seances/**")
+                .addPathPatterns("/films/**", "/acteurs/**", "/salles/**", "/seances/**",
+                        "/clients/**") // gestion des clients : entièrement réservée à l'admin
                 // ...sauf les pages de consultation, ouvertes à tous.
                 // Une nouvelle page publique (liste, fiche) doit être ajoutée ici.
                 .excludePathPatterns(
