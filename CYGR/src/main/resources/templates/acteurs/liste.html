@@ -12,7 +12,7 @@
     <main class="container page">
         <div class="page-head">
             <h1>Acteurs</h1>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/acteurs/formulaireModifier}" class="btn">Modifier un acteur</a>
                 <a th:href="@{/acteurs/formulaireSupprimer}" class="btn">Supprimer un acteur</a>
                 <a th:href="@{/acteurs/nouveau}" class="btn btn-primary">Ajouter un acteur</a>

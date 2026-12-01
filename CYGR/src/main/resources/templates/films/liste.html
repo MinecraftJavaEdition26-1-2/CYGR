@@ -17,7 +17,7 @@
                 <a th:href="@{/films}" class="btn">Réinitialiser</a>
             </form>
             <h1>Films</h1>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/films/formulaireModifier}" class="btn">Modifier un film</a>
                 <a th:href="@{/films/formulaireSupprimer}" class="btn">Supprimer un film</a>
                 <a th:href="@{/films/nouveau}" class="btn btn-primary">Ajouter un film</a>

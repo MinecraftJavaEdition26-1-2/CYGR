@@ -20,7 +20,7 @@
                     <span>· <span th:text="${films.size()}">0</span> film(s)</span>
                 </div>
             </div>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/acteurs/modifierActeur(id=${acteur.id})}" class="btn">Modifier l'acteur</a>
             </div>
         </div>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Connexion</h1>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <form class="formulaire" th:action="@{/login}" method="post">
+            <div class="champ">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required th:value="${email}">
+            </div>
+            <div class="champ">
+                <label for="motDePasse">Mot de passe</label>
+                <input type="password" id="motDePasse" name="motDePasse" required>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+                <a th:href="@{/inscription}" class="btn">Créer un compte</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -54,6 +54,10 @@ p { margin: 0; }
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .nav a:hover { color: var(--text); background: var(--surface-2); }
+.nav-compte { margin-left: auto; align-items: center; }
+.bienvenue { padding: 0 12px; color: var(--text-2); font-size: 14px; }
+.nav-compte a.btn-primary { color: var(--bg); }
+.nav-compte a.btn-primary:hover { background: #d4d4d9; }
 
 /* Titre de page */
 
@@ -242,6 +246,7 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 .champ input:focus,
 .champ textarea:focus { outline: none; border-color: var(--accent); }
 .formulaire .actions { margin-top: 4px; }
+.champ-erreur { color: var(--danger); font-size: 13px; }
 
 /* États vides */
 
