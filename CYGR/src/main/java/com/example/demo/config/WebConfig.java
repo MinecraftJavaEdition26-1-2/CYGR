@@ -26,6 +26,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/films", "/films/detail", "/films/rechercher",
                         "/acteurs", "/acteurs/voirFilms",
-                        "/salles", "/seances");
+                        "/salles", "/salles/{id:[0-9]+}", "/seances", "/seances/planning");
     }
 }

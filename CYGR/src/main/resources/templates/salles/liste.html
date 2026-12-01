@@ -12,7 +12,7 @@
     <main class="container page">
         <div class="page-head">
             <h1>Salles</h1>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/salles/nouvelle}" class="btn btn-primary">Ajouter une salle</a>
             </div>
         </div>

@@ -14,7 +14,7 @@
 
         <div class="page-head">
             <h1 th:text="${salle.nom}">Nom de la salle</h1>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/salles/{id}/modifier(id=${salle.id})}" class="btn">Modifier la salle</a>
                 <form th:action="@{/salles/{id}/supprimer(id=${salle.id})}" method="post"
                       onsubmit="return confirm('Supprimer cette salle ?')">
@@ -32,13 +32,13 @@
 
         <div class="bloc" style="margin-top: 40px">
             <h2>Séances programmées</h2>
-            <div class="actions">
+            <div class="actions" th:if="${session.admin}">
                 <a th:href="@{/seances/nouvelle(salleId=${salle.id})}" class="btn btn-primary">Ajouter une séance</a>
             </div>
             <p class="vide" th:if="${seances.isEmpty()}">Aucune séance prévue dans cette salle</p>
             <table class="tableau" th:unless="${seances.isEmpty()}">
                 <tr>
-                    <th>Date</th><th>Film</th><th>Version</th><th>Prix</th><th>Places restantes</th><th></th>
+                    <th>Date</th><th>Film</th><th>Version</th><th>Prix</th><th>Places restantes</th><th th:if="${session.admin}"></th>
                 </tr>
                 <tr th:each="seance : ${seances}">
                     <td th:text="${#temporals.format(seance.dateHeureDebut, 'dd/MM/yyyy HH:mm')}">01/01/2026 20:30</td>
@@ -46,7 +46,7 @@
                     <td th:text="${seance.version.libelle}">VF</td>
                     <td th:text="${seance.prix} + ' €'">10 €</td>
                     <td th:text="${places[seance.id] > 0} ? ${places[seance.id]} : 'Complet'">150</td>
-                    <td><a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a></td>
+                    <td th:if="${session.admin}"><a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a></td>
                 </tr>
             </table>
         </div>
