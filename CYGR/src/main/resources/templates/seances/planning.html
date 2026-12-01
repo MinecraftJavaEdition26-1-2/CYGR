@@ -38,14 +38,24 @@
             <p class="vide" th:if="${entree.value.isEmpty()}">Aucune séance</p>
             <table class="tableau" th:unless="${entree.value.isEmpty()}">
                 <tr>
-                    <th>Horaire</th><th>Film</th><th>Version</th><th>Prix</th><th>Places restantes</th>
+                    <th>Horaire</th><th>Film</th><th>Version</th><th>Prix</th><th>Places restantes</th><th></th>
                 </tr>
                 <tr th:each="seance : ${entree.value}">
                     <td th:text="${periode == 'jour'} ? ${#temporals.format(seance.dateHeureDebut, 'HH:mm')} : ${#temporals.format(seance.dateHeureDebut, 'EEEE dd/MM HH:mm', fr)}">20:30</td>
-                    <td th:text="${seance.film.nom}">Nom du film</td>
+                    <td>
+                        <div class="film-vignette">
+                            <div class="affiche"><img th:src="${seance.film.affiche}" alt="" loading="lazy"></div>
+                            <span th:text="${seance.film.nom}">Nom du film</span>
+                        </div>
+                    </td>
                     <td th:text="${seance.version.libelle}">VF</td>
                     <td th:text="${seance.prix} + ' €'">10 €</td>
                     <td th:text="${places[seance.id] > 0} ? ${places[seance.id]} : 'Complet'">150</td>
+                    <td class="col-reserver">
+                        <!-- pas de bouton si la séance est complète ou déjà commencée -->
+                        <a th:if="${places[seance.id] > 0 and seance.dateHeureDebut.isAfter(#temporals.createNow())}"
+                           th:href="@{/reservations/nouvelle(filmId=${seance.film.id}, seanceId=${seance.id})}" class="btn btn-primary">Réserver</a>
+                    </td>
                 </tr>
             </table>
         </div>

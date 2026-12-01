@@ -70,9 +70,9 @@ public class ReservationController {
         return "redirect:/reservations";
     }
 
-    @GetMapping("/nouvelle") // GET /reservations/nouvelle?filmId=3
-    public String nouvelle(@RequestParam Long filmId, HttpSession session, Model model,
-                           RedirectAttributes redirectAttributes) {
+    @GetMapping("/nouvelle") // GET /reservations/nouvelle?filmId=3&seanceId=12 (seanceId facultatif : séance présélectionnée)
+    public String nouvelle(@RequestParam Long filmId, @RequestParam(required = false) Long seanceId,
+                           HttpSession session, Model model, RedirectAttributes redirectAttributes) {
         if (session.getAttribute("clientId") == null) {
             redirectAttributes.addFlashAttribute("erreur", "Connectez-vous pour réserver");
             return "redirect:/login";
@@ -91,6 +91,7 @@ public class ReservationController {
             placesRestantes.put(seance.getId(), reservationService.placesRestantes(seance));
         }
         model.addAttribute("seances", seances);
+        model.addAttribute("seanceId", seanceId);
         model.addAttribute("placesRestantes", placesRestantes);
         return "reservations/nouvelle";
     }
@@ -114,7 +115,7 @@ public class ReservationController {
         } catch (RegleMetierException e) {
             // règle métier refusée (complet, âge...) : on revient sur le formulaire avec le message
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
-            return "redirect:/reservations/nouvelle?filmId=" + filmId;
+            return "redirect:/reservations/nouvelle?filmId=" + filmId + "&seanceId=" + seanceId;
         }
     }
 }

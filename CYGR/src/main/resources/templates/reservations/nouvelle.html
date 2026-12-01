@@ -25,7 +25,7 @@
             <div class="champ">
                 <label for="seanceId">Séance</label>
                 <select id="seanceId" name="seanceId" required>
-                    <option th:each="s : ${seances}" th:value="${s.id}"
+                    <option th:each="s : ${seances}" th:value="${s.id}" th:selected="${s.id == seanceId}"
                             th:text="|${#temporals.format(s.dateHeureDebut, 'dd/MM HH:mm')} – ${s.salle.nom} – ${s.prix} € – ${placesRestantes[s.id]} place(s) restante(s)|">
                     </option>
                 </select>
