@@ -8,9 +8,10 @@
             <nav class="nav">
                 <a th:href="@{/films}">Films</a>
                 <a th:href="@{/acteurs}">Acteurs</a>
-                <a th:href="@{/clients}">Clients</a>
                 <a th:href="@{/salles}">Salles</a>
                 <a th:href="@{/seances}">Séances</a>
+                <a th:if="${session.admin}" th:href="@{/clients}">Clients</a>
+                <a th:unless="${session.clientId == null}" th:href="@{/reservations}">Mes réservations</a>
             </nav>
             <!-- à droite : connexion ou déconnexion selon la session -->
             <nav class="nav nav-compte">
