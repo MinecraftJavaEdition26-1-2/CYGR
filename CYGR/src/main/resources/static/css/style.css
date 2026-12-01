@@ -398,7 +398,6 @@ a.ligne-titre:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--line);
 }
 .infos li > span:first-child { color: var(--muted); }
-.bloc .vide form { margin-top: 16px; }
 
 .tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tableau th,

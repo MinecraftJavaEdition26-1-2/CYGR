@@ -51,13 +51,12 @@ Un nouveau compte client peut aussi être créé depuis la page `/inscription`.
 ### Client connecté
 
 - Réservation de places pour une séance
-- Consultation et annulation de ses réservations (`/reservations`)
+- Page Info (`/info`) : compte, carte de fidélité, consultation et annulation de ses réservations
 
 ### Administrateur
 
 - Ajout, modification et suppression des films, acteurs, salles et séances
 - Gestion des clients : création, modification, suppression, réservations pour un client
-- Attribution d'une carte de fidélité
 
 Les pages d'administration sont protégées par un intercepteur (`AdminInterceptor`) : un visiteur non
 connecté est redirigé vers la page de connexion, un client non administrateur vers l'accueil.
@@ -65,7 +64,7 @@ connecté est redirigé vers la page de connexion, un client non administrateur 
 ## Règles métier
 
 - Tarif réduit de 30 % pour les étudiants et les moins de 14 ans
-- Carte de fidélité : 10 points par place payée, une place offerte à 100 points
+- Carte de fidélité : créée automatiquement avec le compte, 10 points par place payée, une place offerte à 100 points
 - Une réservation ne peut plus être annulée moins de 2 heures avant le début de la séance
 - Le nombre de places réservées ne peut pas dépasser la capacité restante de la salle
 - Un film avec un âge minimum ne peut pas être réservé par un client trop jeune

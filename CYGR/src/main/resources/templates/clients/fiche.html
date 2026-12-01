@@ -48,12 +48,7 @@
                    style="margin-top: 16px">
                     Une place sera offerte à la prochaine réservation !
                 </p>
-                <div class="vide" th:if="${client.carte == null}">
-                    <p>Ce client n'a pas encore de carte</p>
-                    <form th:action="@{/clients/{id}/carte(id=${client.id})}" method="post">
-                        <button type="submit" class="btn btn-primary">Créer la carte de fidélité</button>
-                    </form>
-                </div>
+                <p class="vide" th:if="${client.carte == null}">Ce client n'a pas encore de carte</p>
             </div>
         </div>
 

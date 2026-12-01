@@ -17,13 +17,22 @@ public class ClientService {
     
     private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CarteFideliteService carteFideliteService;
 
-    public ClientService(ClientRepository clientRepository, PasswordEncoder passwordEncoder){
+    public ClientService(ClientRepository clientRepository, PasswordEncoder passwordEncoder,
+                         CarteFideliteService carteFideliteService){
         this.clientRepository = clientRepository;
         this.passwordEncoder = passwordEncoder;
+        this.carteFideliteService = carteFideliteService;
+    }
+
+    // Nouveau client (inscription, admin ou API) : sa carte de fidélité est créée en même temps
+    private Client creer(Client client) {
+        return carteFideliteService.creerCarte(clientRepository.save(client));
     }
 
     // Inscription : on hashe le mot de passe avant de l'enregistrer
+    @Transactional // le client et sa carte sont enregistrés ensemble, ou pas du tout
     public Client inscrire(InscriptionRequest dto) {
         if (clientRepository.existsByEmail(dto.getEmail())) {
             throw new RegleMetierException("Cet email est déjà utilisé");
@@ -35,7 +44,7 @@ public class ClientService {
         client.setDateNaissance(dto.getDateNaissance());
         client.setEtudiant(dto.isEtudiant());
         client.setMotDePasse(passwordEncoder.encode(dto.getMotDePasse()));
-        return clientRepository.save(client);
+        return creer(client);
     }
 
     // Connexion : matches() re-hashe le mot de passe saisi avec le salt du hash stocké et compare
@@ -52,9 +61,10 @@ public class ClientService {
         return clientRepository.findAll();
     }
 
+    @Transactional
     public Client enregistrer(Client client){
         if (client.getId() == null) {          // création
-            return clientRepository.save(client);
+            return creer(client);
         }
         Client existant = findById(client.getId());   // modification
         existant.setNom(client.getNom());

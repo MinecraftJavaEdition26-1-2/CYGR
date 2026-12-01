@@ -3,12 +3,15 @@ package com.example.demo.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.entity.CarteFidelite;
 import com.example.demo.entity.Client;
 import com.example.demo.entity.Reservation;
+import com.example.demo.entity.Statut;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.repository.CarteFideliteRepository;
 import com.example.demo.repository.ClientRepository;
@@ -17,15 +20,13 @@ import com.example.demo.repository.ClientRepository;
 public class CarteFideliteService {
     
     private final CarteFideliteRepository carteFideliteRepository;
-    private final ClientService clientService;
     private final ClientRepository clientRepository;
     public static final int POINTS_PAR_PLACE = 10;
     public static final int SEUIL_PLACE_OFFERTE = 100;
 
 
-    public CarteFideliteService(CarteFideliteRepository carteFideliteRepository, ClientService clientService, ClientRepository clientRepository){
+    public CarteFideliteService(CarteFideliteRepository carteFideliteRepository, ClientRepository clientRepository){
         this.carteFideliteRepository = carteFideliteRepository;
-        this.clientService = clientService;
         this.clientRepository = clientRepository;
     }
 
@@ -33,10 +34,18 @@ public class CarteFideliteService {
         return carteFideliteRepository.findAll();
     }
 
+    // Au démarrage : donne une carte aux clients créés avant la création automatique
+    @EventListener(ApplicationReadyEvent.class)
     @Transactional
-    public void creerCarte(Long clientId) {
-        Client client = clientService.findById(clientId);
+    public void creerCartesManquantes() {
+        for (Client client : clientRepository.findByCarteIsNull()) {
+            creerCarte(client);
+        }
+    }
 
+    // Le client doit déjà être enregistré : son id sert à former le numéro de la carte
+    @Transactional
+    public Client creerCarte(Client client) {
         // Règle : une seule carte par client (relation 1-1)
         if (client.getCarte() != null) {
             throw new RegleMetierException("Ce client a déjà une carte de fidélité");
@@ -44,14 +53,26 @@ public class CarteFideliteService {
 
         CarteFidelite carte = new CarteFidelite();
         carte.setNumero(String.format("CF-%06d", client.getId())); // ex : CF-000003
-        carte.setPoints(0);
+        carte.setPoints(pointsDejaGagnes(client));
         carte.setDateCreation(LocalDate.now());
 
         // On relie les deux côtés de la relation
         client.setCarte(carte);
         carte.setClient(client);
 
-        clientRepository.save(client); // la carte est enregistrée avec (cascade ALL)
+        return clientRepository.save(client); // la carte est enregistrée avec (cascade ALL)
+    }
+
+    // 0 pour un nouveau client. Pour un ancien client, on compte ses réservations confirmées :
+    // sans ces points, annulerFidelite() refuserait de les annuler
+    private int pointsDejaGagnes(Client client) {
+        int points = 0;
+        for (Reservation reservation : client.getReservations()) {
+            if (reservation.getStatut() == Statut.CONFIRMEE) {
+                points += reservation.getNombrePlaces() * POINTS_PAR_PLACE;
+            }
+        }
+        return points;
     }
 
 

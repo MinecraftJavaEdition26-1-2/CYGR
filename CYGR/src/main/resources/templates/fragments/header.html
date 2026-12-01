@@ -12,7 +12,7 @@
                 <a th:href="@{/salles}" th:classappend="${#strings.startsWith(vue, 'salles/')} ? 'actif'">Salles</a>
                 <a th:href="@{/seances}" th:classappend="${#strings.startsWith(vue, 'seances/')} ? 'actif'">Séances</a>
                 <a th:if="${session.admin}" th:href="@{/clients}" th:classappend="${#strings.startsWith(vue, 'clients/')} ? 'actif'">Clients</a>
-                <a th:unless="${session.clientId == null}" th:href="@{/reservations}" th:classappend="${#strings.startsWith(vue, 'reservations/')} ? 'actif'">Mes réservations</a>
+                <a th:unless="${session.clientId == null}" th:href="@{/info}" th:classappend="${#strings.startsWith(vue, 'compte/') or #strings.startsWith(vue, 'reservations/')} ? 'actif'">Info</a>
             </nav>
             <!-- à droite : connexion ou déconnexion selon la session -->
             <nav class="nav nav-compte">
