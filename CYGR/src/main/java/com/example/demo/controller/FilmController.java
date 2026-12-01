@@ -27,16 +27,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/films")
 public class FilmController {
     
-    private final ActeurController acteurController;
     private final FilmService filmService;
     private final ActeurService acteurService;
     private final SeanceService seanceService;
 
-    public FilmController(FilmService filmService, ActeurService acteurService, ActeurController acteurController,
-                          SeanceService seanceService){
+    public FilmController(FilmService filmService, ActeurService acteurService, SeanceService seanceService){
         this.filmService = filmService;
         this.acteurService = acteurService;
-        this.acteurController = acteurController;
         this.seanceService = seanceService;
     }
 
