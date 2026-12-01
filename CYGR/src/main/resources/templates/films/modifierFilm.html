@@ -16,38 +16,100 @@
             <h1>Modifier le film</h1>
         </div>
 
-        <form class="formulaire" th:action="@{/films/enregistrer}" th:object="${film}" method="post">
-            <input type="hidden" th:field="*{id}">
-            <div class="champ">
-                <label>Nom</label>
-                <input type="text" required th:field="*{nom}">
-            </div>
-            <div class="champs-trio">
+        <!-- un seul formulaire : les infos du film à gauche, les acteurs à cocher à droite -->
+        <form class="modif-film" th:action="@{/films/enregistrer}" th:object="${film}" method="post">
+            <div class="formulaire">
+                <input type="hidden" th:field="*{id}">
                 <div class="champ">
-                    <label>Année de sortie</label>
-                    <input type="number" required th:field="*{anneeSortie}">
+                    <label for="nom">Nom</label>
+                    <input type="text" required th:field="*{nom}">
+                </div>
+                <div class="champs-trio">
+                    <div class="champ">
+                        <label for="anneeSortie">Année de sortie</label>
+                        <input type="number" required th:field="*{anneeSortie}">
+                    </div>
+                    <div class="champ">
+                        <label for="duree">Durée en minutes</label>
+                        <input type="number" required th:field="*{duree}">
+                    </div>
+                    <div class="champ">
+                        <label for="age">Age minimum</label>
+                        <input type="number" required th:field="*{age}">
+                    </div>
                 </div>
                 <div class="champ">
-                    <label>Durée en minutes</label>
-                    <input type="number" required th:field="*{duree}">
+                    <label for="affiche">URL de l'affiche</label>
+                    <input type="text" required th:field="*{affiche}">
                 </div>
                 <div class="champ">
-                    <label>Age minimum</label>
-                    <input type="number" required th:field="*{age}">
+                    <label for="synopsis">Synopsis</label>
+                    <textarea required th:field="*{synopsis}"></textarea>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
                 </div>
             </div>
-            <div class="champ">
-                <label>URL de l'affiche</label>
-                <input type="text" required th:field="*{affiche}">
-            </div>
-            <div class="champ">
-                <label>Synopsis</label>
-                <textarea required th:field="*{synopsis}"></textarea>
-            </div>
-            <div class="actions">
-                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
-            </div>
+
+            <section class="panneau-acteurs">
+                <div class="panneau-tete">
+                    <h2>Acteurs du film</h2>
+                    <span class="compteur" id="compteur-acteurs"
+                          th:text="${idsActeursFilm.size() + ' sélectionné(s)'}">0 sélectionné(s)</span>
+                </div>
+
+                <p class="vide" th:if="${acteurs.isEmpty()}">Aucun acteur enregistré</p>
+
+                <th:block th:unless="${acteurs.isEmpty()}">
+                    <input type="search" class="filtre-acteurs" id="filtre-acteurs"
+                           placeholder="Rechercher un acteur" aria-label="Rechercher un acteur">
+
+                    <div class="choix-acteurs" id="choix-acteurs">
+                        <label class="choix-acteur" th:each="acteur : ${acteurs}"
+                               th:attr="data-nom=${acteur.prenom + ' ' + acteur.nom}">
+                            <input type="checkbox" name="idActeurs" th:value="${acteur.id}"
+                                   th:checked="${idsActeursFilm.contains(acteur.id)}">
+                            <span class="photo">
+                                <img th:src="${acteur.photo}" alt="" loading="lazy">
+                            </span>
+                            <span class="ligne-texte">
+                                <span class="ligne-titre" th:text="${acteur.prenom + ' ' + acteur.nom}">Prénom Nom</span>
+                                <span class="ligne-meta" th:text="${acteur.nationalite}">Nationalité</span>
+                            </span>
+                        </label>
+                        <p class="aucun-resultat" id="aucun-resultat" hidden>Aucun acteur ne correspond</p>
+                    </div>
+                </th:block>
+            </section>
         </form>
     </main>
+
+    <script>
+        // compteur d'acteurs cochés et filtre par nom (sans recharger la page)
+        (function () {
+            const liste = document.getElementById('choix-acteurs');
+            if (!liste) return;
+            const compteur = document.getElementById('compteur-acteurs');
+            const filtre = document.getElementById('filtre-acteurs');
+            const aucun = document.getElementById('aucun-resultat');
+            const lignes = Array.from(liste.querySelectorAll('.choix-acteur'));
+            const sansAccents = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+            liste.addEventListener('change', () => {
+                compteur.textContent = liste.querySelectorAll('input:checked').length + ' sélectionné(s)';
+            });
+
+            filtre.addEventListener('input', () => {
+                const recherche = sansAccents(filtre.value.trim());
+                let visibles = 0;
+                lignes.forEach(ligne => {
+                    const ok = sansAccents(ligne.dataset.nom).includes(recherche);
+                    ligne.hidden = !ok;
+                    if (ok) visibles++;
+                });
+                aucun.hidden = visibles > 0;
+            });
+        })();
+    </script>
 </body>
 </html>

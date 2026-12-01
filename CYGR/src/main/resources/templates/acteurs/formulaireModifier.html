@@ -21,6 +21,7 @@
         <div class="lignes">
             <form class="ligne" th:action="@{/acteurs/modifierActeur}" th:each="acteur : ${acteurs}" method="get">
                 <input type="hidden" name="id" th:value="${acteur.id}">
+                <div class="photo"><img th:src="${acteur.photo}" th:alt="${acteur.prenom + ' ' + acteur.nom}"></div>
                 <div class="ligne-texte">
                     <span class="ligne-titre" th:text="${acteur.prenom + ' ' + acteur.nom}">Prénom Nom</span>
                     <span class="ligne-meta" th:text="${acteur.nationalite}">Nationalité</span>
