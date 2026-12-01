@@ -10,6 +10,7 @@
   --text-2: #a8a8b0;
   --muted: #86868e;
   --accent: #d9584f;
+  --rouge-logo: #e2002c;
   --danger: #e5675f;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,7 +42,8 @@ p { margin: 0; }
 
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner { height: 56px; display: flex; align-items: center; gap: 32px; }
-.logo { font-size: 16px; font-weight: 600; letter-spacing: 0.04em; }
+.logo { flex-shrink: 0; }
+.logo img { height: 44px; width: auto; }
 .nav { display: flex; gap: 4px; }
 .nav a {
   height: 32px;
@@ -54,6 +56,17 @@ p { margin: 0; }
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .nav a:hover { color: var(--text); background: var(--surface-2); }
+/* Lien de la page en cours : texte clair et trait du même rouge que le logo, posé sur le bas de l'en-tête */
+.nav a.actif { position: relative; color: var(--text); font-weight: 500; }
+.nav a.actif::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -13px;
+  height: 2px;
+  background: var(--rouge-logo);
+}
 .nav-compte { margin-left: auto; align-items: center; }
 .bienvenue { padding: 0 12px; color: var(--text-2); font-size: 14px; }
 .nav-compte a.btn-primary { color: var(--bg); }
