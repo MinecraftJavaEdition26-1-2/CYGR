@@ -11,6 +11,7 @@ public record FilmResponse(
     Integer duree
 ) {
     public static FilmResponse from(Film f) {
+        // tous les champs que vont retourner nos appels API
         return new FilmResponse(
             f.getNom(),
             f.getAnneeSortie(),

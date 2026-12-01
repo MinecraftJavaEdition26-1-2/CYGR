@@ -30,7 +30,10 @@ public class FilmService {
         return filmRepository.findAll();
     }
 
+    // Fonction modifier qui ne touche pas aux acteurs 
     public Film modifier(Long id, Film nouveau) {
+        // On remplacer chaque champs de l'ancienne version par ceux de la nouvelle
+        // version comme ça on n'a pas besoin de recréer un Film en base et de supprimer l'ancien
         Film existant = findById(id);          // RessourceIntrouvableException si l'id n'existe pas
         existant.setNom(nouveau.getNom());
         existant.setAnneeSortie(nouveau.getAnneeSortie());
@@ -41,11 +44,13 @@ public class FilmService {
         return filmRepository.save(existant); 
     }
 
-    // Formulaire de modification : met à jour les infos du film et remplace sa liste
-    // d'acteurs par ceux cochés (idActeurs vaut null si aucune case n'est cochée).
+    // Fonction modifier qui met à jours les infos du film mais aussi sa liste d'acteurs
+    // Transactional sert à faire en sorte que soit toutes les modifs de la fonction sont appliqué soit aucune n'est fait (au cas ou une echoue)
     @Transactional
     public Film modifier(Long id, Film nouveau, List<Long> idActeurs) {
+        // On appel l'autre fonction modifier pour les infos basique du Film
         Film film = modifier(id, nouveau);
+        // On met à jours les nouveaux acteurs
         film.getActeurs().clear();
         if (idActeurs != null) {
             film.getActeurs().addAll(acteurRepository.findAllById(idActeurs));
@@ -64,7 +69,7 @@ public class FilmService {
     public void deleteById(long id){
         Film film = findById(id); // lève une RessourceIntrouvableException si l'id n'existe pas
 
-        // on ne supprime pas un film qui a des séances (clé étrangère film_id dans seance)
+        // on ne supprime pas un film qui a des séances (à cause des problème de clé étrangère)
         if (seanceRepository.existsByFilmId(id)) {
             throw new RegleMetierException("Impossible de supprimer " + film.getNom() + " : ce film a des séances programmées");
         }

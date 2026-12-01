@@ -14,6 +14,8 @@ public record FilmRequest(
     @NotBlank String affiche,
     @NotNull Integer duree
 ) {
+    // On créer une entité Film à partir des infos qu'on nous a 
+    // transmis dans la requete
     public Film toEntity(){
         Film film = new Film();
         film.setId(id);
