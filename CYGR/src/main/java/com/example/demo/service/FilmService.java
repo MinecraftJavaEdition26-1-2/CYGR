@@ -77,6 +77,9 @@ public class FilmService {
     }
 
     public List<Film> rechercherParNom(String nom){
+        if (nom == null || nom.isBlank()) {
+            return filmRepository.findAll();
+        }
         return filmRepository.findByNomContainingIgnoreCase(nom);
     }
 
