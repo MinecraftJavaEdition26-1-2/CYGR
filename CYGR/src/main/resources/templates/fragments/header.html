@@ -4,14 +4,15 @@
     <!-- En-tête commun à toutes les pages -->
     <header th:fragment="header" class="site-header">
         <div class="container header-inner">
-            <a th:href="@{/}" class="logo">CYGR</a>
-            <nav class="nav">
-                <a th:href="@{/films}">Films</a>
-                <a th:href="@{/acteurs}">Acteurs</a>
-                <a th:href="@{/salles}">Salles</a>
-                <a th:href="@{/seances}">Séances</a>
-                <a th:if="${session.admin}" th:href="@{/clients}">Clients</a>
-                <a th:unless="${session.clientId == null}" th:href="@{/reservations}">Mes réservations</a>
+            <a th:href="@{/}" class="logo"><img th:src="@{/images/logo.png}" alt="CYGR Cinémas"></a>
+            <!-- vue = template affiché (ex : films/liste) : son dossier indique quel lien reçoit la classe "actif" -->
+            <nav class="nav" th:with="vue=${#execInfo.processedTemplateName}">
+                <a th:href="@{/films}" th:classappend="${#strings.startsWith(vue, 'films/')} ? 'actif'">Films</a>
+                <a th:href="@{/acteurs}" th:classappend="${#strings.startsWith(vue, 'acteurs/')} ? 'actif'">Acteurs</a>
+                <a th:href="@{/salles}" th:classappend="${#strings.startsWith(vue, 'salles/')} ? 'actif'">Salles</a>
+                <a th:href="@{/seances}" th:classappend="${#strings.startsWith(vue, 'seances/')} ? 'actif'">Séances</a>
+                <a th:if="${session.admin}" th:href="@{/clients}" th:classappend="${#strings.startsWith(vue, 'clients/')} ? 'actif'">Clients</a>
+                <a th:unless="${session.clientId == null}" th:href="@{/reservations}" th:classappend="${#strings.startsWith(vue, 'reservations/')} ? 'actif'">Mes réservations</a>
             </nav>
             <!-- à droite : connexion ou déconnexion selon la session -->
             <nav class="nav nav-compte">
