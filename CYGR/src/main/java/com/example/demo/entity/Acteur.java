@@ -26,6 +26,10 @@ public class Acteur {
     @Column (nullable = false, length = 50)
     private String nationalite;
 
+    // Représente l'url à laquelle on peut retrouver la photo de l'acteur
+    @Column(nullable = false, length = 1000)
+    private String photo;
+
     @ManyToMany(mappedBy = "acteurs")
     private List<Film> films = new ArrayList<Film>();
 

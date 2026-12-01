@@ -25,6 +25,9 @@
 
         <div class="lignes" th:unless="${acteurs.isEmpty()}">
             <div class="ligne" th:each="acteur : ${acteurs}">
+                <a class="photo" th:href="@{/acteurs/voirFilms(id=${acteur.id})}" tabindex="-1">
+                    <img th:src="${acteur.photo}" th:alt="${acteur.prenom + ' ' + acteur.nom}">
+                </a>
                 <div class="ligne-texte">
                     <a class="ligne-titre" th:href="@{/acteurs/voirFilms(id=${acteur.id})}"
                        th:text="${acteur.prenom + ' ' + acteur.nom}">Prénom Nom</a>

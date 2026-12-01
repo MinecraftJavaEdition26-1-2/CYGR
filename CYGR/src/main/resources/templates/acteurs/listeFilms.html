@@ -13,11 +13,16 @@
         <a th:href="@{/acteurs}" class="retour">← Retour à la liste des acteurs</a>
 
         <div class="page-head">
-            <div>
-                <h1 th:text="${acteur.prenom + ' ' + acteur.nom}">Prénom Nom</h1>
-                <div class="film-meta">
-                    <span th:text="${acteur.nationalite}">Nationalité</span>
-                    <span>· <span th:text="${films.size()}">0</span> film(s)</span>
+            <div class="acteur-entete">
+                <div class="photo photo-grande">
+                    <img th:src="${acteur.photo}" th:alt="${acteur.prenom + ' ' + acteur.nom}">
+                </div>
+                <div>
+                    <h1 th:text="${acteur.prenom + ' ' + acteur.nom}">Prénom Nom</h1>
+                    <div class="film-meta">
+                        <span th:text="${acteur.nationalite}">Nationalité</span>
+                        <span>· <span th:text="${films.size()}">0</span> film(s)</span>
+                    </div>
                 </div>
             </div>
             <div class="actions" th:if="${session.admin}">

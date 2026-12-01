@@ -1,6 +1,9 @@
 package com.example.demo.controller;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -64,10 +67,17 @@ public class FilmController {
     }
 
     @PostMapping("/enregistrer") // POST /films/enregistrer
-    public String enregistrer(@ModelAttribute Film film, RedirectAttributes redirectAttributes) {
+    public String enregistrer(@ModelAttribute Film film, @RequestParam(required = false) List<Long> idActeurs,
+                              RedirectAttributes redirectAttributes) {
         boolean creation = film.getId() == null; // pas encore d'id = nouveau film
         try{
-            filmService.enregistrer(film);
+            if (creation) {
+                filmService.enregistrer(film);
+            } else {
+                // On ne sauvegarde pas "film" tel quel : on met à jour le film existant
+                // avec les champs du formulaire et les acteurs cochés.
+                filmService.modifier(film.getId(), film, idActeurs);
+            }
             redirectAttributes.addFlashAttribute("succes", creation ? "Film ajouté" : "Film modifié");
         }catch (RegleMetierException e){
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
@@ -98,10 +108,20 @@ public class FilmController {
         return "films/formulaireModifier";
     }
 
-    @GetMapping("/modifierFilm") // GET /films/modifierFilm
+    @GetMapping("/modifierFilm") // GET /films/modifierFilm?id=...
     public String modifierFilm(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
         try {
-            model.addAttribute("film", filmService.findById(id));
+            Film film = filmService.findById(id);
+            Set<Long> idsActeursFilm = film.getActeurs().stream().map(Acteur::getId).collect(Collectors.toSet());
+            // tous les acteurs, ceux du film en premier, puis par ordre alphabétique
+            List<Acteur> acteurs = acteurService.findAll().stream()
+                .sorted(Comparator.comparing((Acteur a) -> !idsActeursFilm.contains(a.getId()))
+                    .thenComparing(Acteur::getNom, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(Acteur::getPrenom, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+            model.addAttribute("film", film);
+            model.addAttribute("acteurs", acteurs);
+            model.addAttribute("idsActeursFilm", idsActeursFilm);
         } catch (RegleMetierException e) {
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
             return "redirect:/films";
@@ -109,78 +129,6 @@ public class FilmController {
         return "films/modifierFilm";
     }
 
-    @GetMapping("/ajouterActeur")
-    public String ajouterActeur(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
-        try{
-            Film film = filmService.findById(id);
-            /*On récupère les acteurs qui ne sont pas déjà dans le film*/
-            List<Acteur> acteurDispo = acteurService.findAll(). // On récupère tous les acteurs présent dans la bdd
-            stream(). // transforme la liste en stream ce qui permet de trier sans écrire les boucles sois meme 
-                filter(a -> !film.getActeurs().contains(a)) // on filtre pour garder que les acteurs qui ne sont pas encore dans la liste des acteurs du film
-                /*
-                    On garde seulement les élement qui font en sorte que a soit true
-                    a est l'acteur en court de traitement
-                    film.getActeur récupère tous les acteurs déjà présent dans le film
-                    contain(a) renvoie true si l'acteur qu'on test est contenu dans film.getActeurs
-                */
-                .toList();
-            List<Acteur> acteurDejaDansFilm = acteurService.findAll().
-                stream().
-                filter(a -> film.getActeurs().contains(a))
-                .toList();
-            model.addAttribute("film", film);
-            model.addAttribute("acteursDispo", acteurDispo);
-            model.addAttribute("acteurDansFilm", acteurDejaDansFilm);
-            // pas de message de succès ici : on ne fait qu'afficher une page
-        }catch(RegleMetierException e){
-            // un flash attribute n'est lu qu'après une redirection, donc on redirige
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
-            return "redirect:/films";
-        }
-
-        return "films/ajouterActeur";
-    }
-    
-    
-    @PostMapping("/enregistrerNouveauActeur")
-    public String enregistrerNouveauActeur(@RequestParam long idFilm,@RequestParam(required = false) List<Long> idActeurs, RedirectAttributes redirectAttributes) {
-        
-        try{
-            Film film = filmService.findById(idFilm);
-            if (idActeurs != null) { // null si aucune case n'a été cochée
-                for (Long idActeur : idActeurs) {
-                    Acteur acteur = acteurService.findById(idActeur);
-                    film.getActeurs().add(acteur);
-                }
-                filmService.enregistrer(film);
-            }
-            redirectAttributes.addFlashAttribute("succes", "Acteur(s) ajouté(s) au film");
-        }catch(RegleMetierException e){
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
-        }
-
-        return "redirect:/films/detail?id=" + idFilm;
-    }
-    
-    @PostMapping("/supprimerActeurFilm")
-    public String supprimerActeurFilm(@RequestParam long idFilm, @RequestParam(required = false) List<Long> idActeurs,RedirectAttributes redirectAttributes) {
-        try {
-            Film film = filmService.findById(idFilm);
-            if (idActeurs != null) { // null si aucune case n'a été cochée
-                for (Long idActeur : idActeurs) {
-                    Acteur acteur = acteurService.findById(idActeur);
-                    film.getActeurs().remove(acteur);
-                }
-                filmService.enregistrer(film);
-            }
-            redirectAttributes.addFlashAttribute("succes", "Acteur(s) retiré(s) du film");
-        } catch (RegleMetierException e) {
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
-        }
-
-        return "redirect:/films/detail?id=" + idFilm;
-    }
-    
     @GetMapping("/rechercher") // GET /films/rechercher?nom=...
     public String rechercher(@RequestParam String nom, Model model) {
         List<Film> films = filmService.rechercherParNom(nom);

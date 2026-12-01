@@ -210,6 +210,12 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 }
 .ligne:first-child { border-top: 0; }
 .ligne .affiche { width: 40px; flex: none; border-radius: 4px; }
+/* Photo d'un acteur : vignette ronde, cadrée vers le haut pour garder le visage */
+.photo { width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 50%; background: var(--surface-2); }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; color: transparent; }
+/* En-tête de la page d'un acteur : grande photo à gauche du nom */
+.acteur-entete { display: flex; align-items: center; gap: 20px; }
+.photo-grande { width: 96px; height: 96px; border: 1px solid var(--line); }
 .ligne-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ligne-titre { font-size: 15px; font-weight: 500; }
 .ligne-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -247,6 +253,80 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 .champ textarea:focus { outline: none; border-color: var(--accent); }
 .formulaire .actions { margin-top: 4px; }
 .champ-erreur { color: var(--danger); font-size: 13px; }
+
+/* Modification d'un film : infos à gauche, acteurs à cocher à droite */
+
+.modif-film {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.modif-film .formulaire { max-width: none; }
+
+.panneau-acteurs {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.panneau-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.panneau-tete h2 { font-size: 16px; }
+.compteur { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.filtre-acteurs {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  transition: border-color 150ms var(--ease);
+}
+.filtre-acteurs:focus { outline: none; border-color: var(--accent); }
+
+.choix-acteurs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 420px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.choix-acteur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.choix-acteur[hidden] { display: none; }
+.choix-acteur:hover { background: var(--surface-2); }
+/* acteur coché : ligne teintée avec la couleur d'accent */
+.choix-acteur:has(input:checked) { background: rgba(217, 88, 79, 0.08); border-color: rgba(217, 88, 79, 0.28); }
+.choix-acteur input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.choix-acteur .photo { width: 40px; height: 40px; }
+.aucun-resultat { padding: 16px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+/* Titre de bloc avec un lien à droite (ex. « Acteurs » sur la page d'un film) */
+
+.bloc-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.bloc .bloc-tete h2 { margin-bottom: 0; }
+.lien { color: var(--text-2); font-size: 14px; transition: color 150ms var(--ease); }
+.lien:hover { color: var(--text); text-decoration: underline; }
 
 /* États vides */
 
@@ -330,6 +410,13 @@ a.ligne-titre:hover { text-decoration: underline; }
 .accueil h1 { font-size: 56px; line-height: 60px; letter-spacing: -0.03em; }
 .accueil p { color: var(--text-2); font-size: 18px; }
 .accueil .actions { margin-top: 16px; }
+
+/* Écrans moyens : les acteurs passent sous le formulaire du film */
+
+@media (max-width: 960px) {
+  .modif-film { grid-template-columns: 1fr; }
+  .panneau-acteurs { position: static; }
+}
 
 /* Petits écrans */
 

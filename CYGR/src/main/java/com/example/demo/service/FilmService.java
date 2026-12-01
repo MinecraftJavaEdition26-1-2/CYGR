@@ -1,10 +1,12 @@
 package com.example.demo.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.entity.Film;
 import com.example.demo.exception.RegleMetierException;
 import com.example.demo.exception.exception.RessourceIntrouvableException;
+import com.example.demo.repository.ActeurRepository;
 import com.example.demo.repository.FilmRepository;
 import com.example.demo.repository.SeanceRepository;
 
@@ -16,10 +18,12 @@ public class FilmService {
     
     private final FilmRepository filmRepository;
     private final SeanceRepository seanceRepository;
+    private final ActeurRepository acteurRepository;
 
-    public FilmService(FilmRepository filmRepository, SeanceRepository seanceRepository){
+    public FilmService(FilmRepository filmRepository, SeanceRepository seanceRepository, ActeurRepository acteurRepository){
         this.filmRepository = filmRepository;
         this.seanceRepository = seanceRepository;
+        this.acteurRepository = acteurRepository;
     }
 
     public List<Film> findAll(){
@@ -35,6 +39,18 @@ public class FilmService {
         existant.setAge(nouveau.getAge());
         existant.setAffiche(nouveau.getAffiche());
         return filmRepository.save(existant); 
+    }
+
+    // Formulaire de modification : met à jour les infos du film et remplace sa liste
+    // d'acteurs par ceux cochés (idActeurs vaut null si aucune case n'est cochée).
+    @Transactional
+    public Film modifier(Long id, Film nouveau, List<Long> idActeurs) {
+        Film film = modifier(id, nouveau);
+        film.getActeurs().clear();
+        if (idActeurs != null) {
+            film.getActeurs().addAll(acteurRepository.findAllById(idActeurs));
+        }
+        return filmRepository.save(film);
     }
 
     public void enregistrer(Film film){
