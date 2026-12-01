@@ -34,7 +34,15 @@
                 <td th:text="${seance.version.libelle}">VF</td>
                 <td th:text="${seance.prix} + ' €'">10 €</td>
                 <td th:text="${places[seance.id] > 0} ? ${places[seance.id]} : 'Complet'">150</td>
-                <td th:if="${session.admin}"><a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a></td>
+                <td th:if="${session.admin}">
+                    <div class="actions">
+                        <a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a>
+                        <form th:action="@{/seances/{id}/supprimer(id=${seance.id})}" method="post"
+                              onsubmit="return confirm('Supprimer cette séance ?')">
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
             </tr>
         </table>
     </main>

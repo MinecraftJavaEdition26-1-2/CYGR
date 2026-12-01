@@ -127,6 +127,17 @@ public class SeanceController {
         return "seances/formulaire";
     }
 
+    @PostMapping("/{id}/supprimer")
+    public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes){
+        try {
+            seanceService.supprimer(id);
+            redirectAttributes.addFlashAttribute("succes", "Séance supprimée");
+        } catch (RegleMetierException e) {
+            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/seances";
+    }
+
     private void ajouterListes(Model model){
         model.addAttribute("films", filmService.findAll());
         model.addAttribute("salles", salleService.findAll());
