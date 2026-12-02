@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Info</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -66,14 +67,16 @@
                     <td th:text="${r.statut.name() == 'CONFIRMEE'} ? 'Confirmée' : 'Annulée'"></td>
                     <td>
                         <form th:if="${r.statut.name() == 'CONFIRMEE'}"
-                              th:action="@{/reservations/{id}/annuler(id=${r.id})}" method="post"
-                              onsubmit="return confirm('Annuler cette réservation ?')">
-                            <button type="submit" class="btn btn-danger">Annuler</button>
+                              th:action="@{/reservations/{id}/annuler(id=${r.id})}" method="post">
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#modaleConfirmation" data-bs-message="Annuler cette réservation ?">Annuler</button>
                         </form>
                     </td>
                 </tr>
             </table>
         </div>
     </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
 </body>
 </html>

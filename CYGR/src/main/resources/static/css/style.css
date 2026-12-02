@@ -30,7 +30,7 @@ body {
 
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
-h1, h2, h3 { margin: 0; font-weight: 500; }
+h1, h2, h3 { margin: 0; font-weight: 500; line-height: inherit; } /* line-height : Bootstrap le réduit */
 p { margin: 0; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -44,7 +44,7 @@ p { margin: 0; }
 .header-inner { height: 56px; display: flex; align-items: center; gap: 32px; }
 .logo { flex-shrink: 0; }
 .logo img { height: 44px; width: auto; }
-.nav { display: flex; gap: 4px; }
+.nav { display: flex; flex-wrap: nowrap; gap: 4px; } /* nowrap : Bootstrap passe .nav à la ligne */
 .nav a {
   height: 32px;
   padding: 0 12px;
@@ -413,6 +413,49 @@ a.ligne-titre:hover { text-decoration: underline; }
 
 .champ-case { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
 .champ-case input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+/* Bootstrap : on règle ses variables --bs-* pour garder les couleurs du site.
+   Aucun effet sur les pages qui ne chargent pas Bootstrap. */
+
+.btn {
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--surface-2);
+  --bs-btn-hover-border-color: var(--line-strong);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--surface-2);
+  --bs-btn-active-border-color: var(--line-strong);
+  --bs-btn-focus-box-shadow: none;
+}
+.btn-primary {
+  --bs-btn-hover-color: var(--bg);
+  --bs-btn-hover-bg: #d4d4d9;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--bg);
+  --bs-btn-active-bg: #d4d4d9;
+  --bs-btn-active-border-color: transparent;
+}
+.btn-danger {
+  --bs-btn-hover-color: var(--danger);
+  --bs-btn-hover-bg: rgba(229, 103, 95, 0.1);
+  --bs-btn-hover-border-color: rgba(229, 103, 95, 0.32);
+  --bs-btn-active-color: var(--danger);
+  --bs-btn-active-bg: rgba(229, 103, 95, 0.1);
+  --bs-btn-active-border-color: rgba(229, 103, 95, 0.32);
+  --bs-btn-disabled-color: var(--danger);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: rgba(229, 103, 95, 0.32);
+}
+/* Bootstrap retire le contour des boutons au clavier : on remet celui du site */
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.modal {
+  --bs-modal-bg: var(--surface);
+  --bs-modal-color: var(--text);
+  --bs-modal-border-color: var(--line-strong);
+  --bs-modal-border-radius: 12px;
+  --bs-modal-header-border-color: var(--line);
+  --bs-modal-footer-border-color: var(--line);
+}
 
 /* Accueil */
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <link th:fragment="css" rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+</head>
+<body>
+    <!-- Fenêtre de confirmation -->
+    <th:block th:fragment="confirmation">
+        <div class="modal fade" id="modaleConfirmation" data-bs-theme="dark" tabindex="-1"
+             aria-labelledby="modaleTitre" aria-describedby="modaleMessage" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="modaleTitre">Confirmation</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body" id="modaleMessage">Confirmer cette action ?</div>
+                    <div class="modal-footer">
+                        <!-- « Retour » et pas « Annuler » : ambigu quand on annule une réservation -->
+                        <button type="button" class="btn" data-bs-dismiss="modal">Retour</button>
+                        <button type="button" class="btn btn-danger" id="modaleConfirmer">Confirmer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+        <script>
+            const modale = document.getElementById('modaleConfirmation');
+            const boutonConfirmer = document.getElementById('modaleConfirmer');
+            let formulaireAEnvoyer = null;
+
+            // Bootstrap déclenche show.bs.modal à l'ouverture ; relatedTarget = le bouton cliqué
+            modale.addEventListener('show.bs.modal', (event) => {
+                const bouton = event.relatedTarget;
+                formulaireAEnvoyer = bouton.closest('form');
+                document.getElementById('modaleMessage').textContent = bouton.dataset.bsMessage;
+                boutonConfirmer.disabled = false;
+            });
+
+            // Le formulaire n'est envoyé qu'ici
+            boutonConfirmer.addEventListener('click', () => {
+                boutonConfirmer.disabled = true; // un double-clic n'envoie pas la demande deux fois
+                formulaireAEnvoyer.submit();
+            });
+        </script>
+    </th:block>
+</body>
+</html>
