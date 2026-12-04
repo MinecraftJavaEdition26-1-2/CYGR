@@ -5,20 +5,20 @@
     <header th:fragment="header" class="site-header">
         <div class="container header-inner">
             <a th:href="@{/}" class="logo"><img th:src="@{/images/logo.png}" alt="CYGR Cinémas"></a>
-            <!-- vue = template affiché (ex : films/liste) : son dossier indique quel lien reçoit la classe "actif" -->
-            <nav class="nav" th:with="vue=${#execInfo.processedTemplateName}">
-                <a th:href="@{/films}" th:classappend="${#strings.startsWith(vue, 'films/')} ? 'actif'">Films</a>
-                <a th:href="@{/acteurs}" th:classappend="${#strings.startsWith(vue, 'acteurs/')} ? 'actif'">Acteurs</a>
-                <a th:href="@{/salles}" th:classappend="${#strings.startsWith(vue, 'salles/')} ? 'actif'">Salles</a>
-                <a th:href="@{/seances}" th:classappend="${#strings.startsWith(vue, 'seances/')} ? 'actif'">Séances</a>
-                <a th:if="${session.admin}" th:href="@{/clients}" th:classappend="${#strings.startsWith(vue, 'clients/')} ? 'actif'">Clients</a>
-                <a th:unless="${session.clientId == null}" th:href="@{/info}" th:classappend="${#strings.startsWith(vue, 'compte/') or #strings.startsWith(vue, 'reservations/')} ? 'actif'">Info</a>
+            <!-- view = template affiché (ex : films/list) : son dossier indique quel lien reçoit la classe "current" -->
+            <nav class="nav" th:with="view=${#execInfo.processedTemplateName}">
+                <a th:href="@{/films}" th:classappend="${#strings.startsWith(view, 'films/')} ? 'current'">Films</a>
+                <a th:href="@{/acteurs}" th:classappend="${#strings.startsWith(view, 'actors/')} ? 'current'">Acteurs</a>
+                <a th:href="@{/salles}" th:classappend="${#strings.startsWith(view, 'rooms/')} ? 'current'">Salles</a>
+                <a th:href="@{/seances}" th:classappend="${#strings.startsWith(view, 'screenings/')} ? 'current'">Séances</a>
+                <a th:if="${session.admin}" th:href="@{/clients}" th:classappend="${#strings.startsWith(view, 'clients/')} ? 'current'">Clients</a>
+                <a th:unless="${session.clientId == null}" th:href="@{/info}" th:classappend="${#strings.startsWith(view, 'account/') or #strings.startsWith(view, 'reservations/')} ? 'current'">Info</a>
             </nav>
             <!-- à droite : connexion ou déconnexion selon la session -->
-            <nav class="nav nav-compte">
+            <nav class="nav nav-account">
                 <a th:if="${session.clientId == null}" th:href="@{/login}" class="btn btn-primary">Connexion</a>
-                <span th:unless="${session.clientId == null}" class="bienvenue"
-                      th:text="|Bienvenue, ${session.clientNom} !|">Bienvenue</span>
+                <span th:unless="${session.clientId == null}" class="welcome"
+                      th:text="|Bienvenue, ${session.clientName} !|">Bienvenue</span>
                 <a th:unless="${session.clientId == null}" th:href="@{/logout}">Déconnexion</a>
             </nav>
         </div>

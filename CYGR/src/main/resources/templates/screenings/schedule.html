@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning des séances</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/seances}" class="back-link">← Retour à la liste des séances</a>
+
+        <!-- periode=jour|semaine : paramètre de l'URL, gardé en français -->
+        <div class="page-head">
+            <h1 th:if="${period == 'jour'}"
+                th:text="'Planning du ' + ${#temporals.format(start, 'EEEE dd/MM/yyyy', fr)}">Planning du jour</h1>
+            <h1 th:if="${period == 'semaine'}"
+                th:text="'Planning de la semaine du ' + ${#temporals.format(start, 'dd/MM', fr)} + ' au ' + ${#temporals.format(end, 'dd/MM/yyyy', fr)}">Planning de la semaine</h1>
+            <div class="actions">
+                <a th:href="@{/seances/planning(periode='jour', date=${date})}"
+                   th:class="${period == 'jour'} ? 'btn btn-primary' : 'btn'">Jour</a>
+                <a th:href="@{/seances/planning(periode='semaine', date=${date})}"
+                   th:class="${period == 'semaine'} ? 'btn btn-primary' : 'btn'">Semaine</a>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/seances/planning(periode=${period}, date=${previous})}" class="btn"
+               th:text="${period == 'jour'} ? '← Jour précédent' : '← Semaine précédente'">← Précédent</a>
+            <a th:href="@{/seances/planning(periode=${period})}" class="btn">Aujourd'hui</a>
+            <a th:href="@{/seances/planning(periode=${period}, date=${next})}" class="btn"
+               th:text="${period == 'jour'} ? 'Jour suivant →' : 'Semaine suivante →'">Suivant →</a>
+        </div>
+
+        <div class="block" style="margin-top: 32px" th:each="entry : ${schedule}">
+            <h2><a th:href="@{/salles/{id}(id=${entry.key.id})}" th:text="${entry.key.name}">Nom de la salle</a></h2>
+            <p class="empty" th:if="${entry.value.isEmpty()}">Aucune séance</p>
+            <table class="data-table" th:unless="${entry.value.isEmpty()}">
+                <tr>
+                    <th>Horaire</th><th>Film</th><th>Version</th><th>Prix</th><th>Places restantes</th><th></th>
+                </tr>
+                <tr th:each="screening : ${entry.value}">
+                    <td th:text="${period == 'jour'} ? ${#temporals.format(screening.startDateTime, 'HH:mm')} : ${#temporals.format(screening.startDateTime, 'EEEE dd/MM HH:mm', fr)}">20:30</td>
+                    <td>
+                        <div class="film-thumb">
+                            <div class="poster"><img th:src="${screening.film.poster}" alt="" loading="lazy"></div>
+                            <span th:text="${screening.film.title}">Nom du film</span>
+                        </div>
+                    </td>
+                    <td th:text="${screening.version.label}">VF</td>
+                    <td th:text="${screening.price} + ' €'">10 €</td>
+                    <td th:text="${remainingSeats[screening.id] > 0} ? ${remainingSeats[screening.id]} : 'Complet'">150</td>
+                    <td class="reserve-col">
+                        <!-- pas de bouton si la séance est complète ou déjà commencée -->
+                        <a th:if="${remainingSeats[screening.id] > 0 and screening.startDateTime.isAfter(#temporals.createNow())}"
+                           th:href="@{/reservations/nouvelle(filmId=${screening.film.id}, seanceId=${screening.id})}" class="btn btn-primary">Réserver</a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

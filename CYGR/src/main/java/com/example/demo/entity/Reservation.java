@@ -21,27 +21,26 @@ public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Integer nombrePlaces;
+    private Integer seatCount;
 
     @Column(precision = 10, scale = 2)
-    private BigDecimal prixTotal;
-    private LocalDateTime dateReservation;
+    private BigDecimal totalPrice;
+    private LocalDateTime reservationDate;
 
     @Enumerated(EnumType.STRING)
-    private Statut statut = Statut.CONFIRMEE;
+    private Status status = Status.CONFIRMED;
 
     // true si une place a été oferte grace à la carte de fidéliter
-    private Boolean placeOfferte = false;
+    private Boolean freeSeat = false;
 
 
     @ManyToOne
     @JoinColumn(name = "client_id")
     private Client client;
 
-    
-    @ManyToOne
-    @JoinColumn(name = "seance_id")
-    private Seance seance;
-    
-}
 
+    @ManyToOne
+    @JoinColumn(name = "screening_id")
+    private Screening screening;
+
+}

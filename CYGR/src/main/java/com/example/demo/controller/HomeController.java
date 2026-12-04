@@ -17,7 +17,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("films", filmService.findFilmsALAffiche());
+        model.addAttribute("films", filmService.findNowShowingFilms());
         model.addAttribute("message", "Les films et les acteurs du cinéma");
         return "index";
     }

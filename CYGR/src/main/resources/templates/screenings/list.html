@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des séances</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Séances</h1>
+            <div class="actions">
+                <a th:href="@{/seances/planning}" class="btn">Planning</a>
+                <a th:if="${session.admin}" th:href="@{/seances/nouvelle}" class="btn btn-primary">Ajouter une séance</a>
+            </div>
+        </div>
+
+        <p class="message success" th:if="${success}" th:text="${success}"></p>
+        <p class="message error" th:if="${error}" th:text="${error}"></p>
+
+        <p class="empty" th:if="${screenings.isEmpty()}">Aucune séance disponible pour le moment</p>
+
+        <table class="data-table" th:unless="${screenings.isEmpty()}">
+            <tr>
+                <th>Date</th><th>Film</th><th>Salle</th><th>Version</th><th>Prix</th><th>Places restantes</th><th th:if="${session.admin}"></th><th></th>
+            </tr>
+            <tr th:each="screening : ${screenings}">
+                <td th:text="${#temporals.format(screening.startDateTime, 'dd/MM/yyyy HH:mm')}">01/01/2026 20:30</td>
+                <td>
+                    <div class="film-thumb">
+                        <div class="poster"><img th:src="${screening.film.poster}" alt="" loading="lazy"></div>
+                        <span th:text="${screening.film.title}">Nom du film</span>
+                    </div>
+                </td>
+                <td th:text="${screening.room.name}">Salle 1</td>
+                <td th:text="${screening.version.label}">VF</td>
+                <td th:text="${screening.price} + ' €'">10 €</td>
+                <td th:text="${remainingSeats[screening.id] > 0} ? ${remainingSeats[screening.id]} : 'Complet'">150</td>
+                <td th:if="${session.admin}">
+                    <div class="actions">
+                        <a th:href="@{/seances/{id}/modifier(id=${screening.id})}" class="btn">Modifier</a>
+                        <form th:action="@{/seances/{id}/supprimer(id=${screening.id})}" method="post">
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#confirmationModal" data-bs-message="Supprimer cette séance ?">Supprimer</button>
+                        </form>
+                    </div>
+                </td>
+                <td class="reserve-col">
+                    <!-- pas de bouton si la séance est complète ou déjà commencée -->
+                    <a th:if="${remainingSeats[screening.id] > 0 and screening.startDateTime.isAfter(#temporals.createNow())}"
+                       th:href="@{/reservations/nouvelle(filmId=${screening.film.id}, seanceId=${screening.id})}" class="btn btn-primary">Réserver</a>
+                </td>
+            </tr>
+        </table>
+    </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
+</body>
+</html>

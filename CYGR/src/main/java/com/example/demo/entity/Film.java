@@ -8,28 +8,28 @@ import lombok.Getter;
 import lombok.Setter;
 
 
-@Getter 
-@Setter 
-@Entity 
+@Getter
+@Setter
+@Entity
 public class Film {
-    @Id 
+    @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 50)
-    private String nom;
+    private String title;
 
     @ManyToMany
-    @JoinTable(name = "film_acteur",
+    @JoinTable(name = "film_actor",
         joinColumns = @JoinColumn(name = "film_id"),
-        inverseJoinColumns = @JoinColumn(name = "acteur_id"))
-    private List<Acteur> acteurs = new ArrayList<Acteur>();
+        inverseJoinColumns = @JoinColumn(name = "actor_id"))
+    private List<Actor> actors = new ArrayList<Actor>();
 
     @Column(nullable = false)
-    private Integer anneeSortie;
+    private Integer releaseYear;
 
-    @Column 
-    private Integer duree;
+    @Column
+    private Integer duration;
 
     @Column(nullable = false, length = 1000)
     private String synopsis;
@@ -39,5 +39,5 @@ public class Film {
 
     // Représente l'url à laquel on peut retrouver l'affiche
     @Column(nullable = false, length = 1000 )
-    private String affiche;
+    private String poster;
 }

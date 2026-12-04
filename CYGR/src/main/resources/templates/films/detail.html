@@ -10,57 +10,57 @@
     <header th:replace="~{fragments/header :: header}"></header>
 
     <main class="container page">
-        <a th:href="@{/films}" class="retour">← Retour à la liste des films</a>
+        <a th:href="@{/films}" class="back-link">← Retour à la liste des films</a>
 
         <div th:replace="~{fragments/messages :: messages}"></div>
 
         <div class="film">
-            <div class="affiche">
-                <img th:src="${film.affiche}" th:alt="${film.nom}">
+            <div class="poster">
+                <img th:src="${film.poster}" th:alt="${film.title}">
             </div>
 
-            <div class="film-infos">
+            <div class="film-info">
                 <div>
-                    <h1 th:text="${film.nom}">Nom du film</h1>
+                    <h1 th:text="${film.title}">Nom du film</h1>
                     <div class="film-meta">
-                        <span><span th:text="${film.anneeSortie}">2010</span> · <span th:text="${film.duree}">148</span> min</span>
+                        <span><span th:text="${film.releaseYear}">2010</span> · <span th:text="${film.duration}">148</span> min</span>
                         <span class="age"><span th:text="${film.age}">12</span>+</span>
                     </div>
                 </div>
 
                 <p class="synopsis" th:text="${film.synopsis}">Synopsis du film</p>
 
-                <div class="bloc">
-                    <div class="bloc-tete">
+                <div class="block">
+                    <div class="block-header">
                         <h2>Acteurs</h2>
-                        <a th:if="${session.admin}" th:href="@{/films/modifierFilm(id=${film.id})}" class="lien">Modifier les acteurs</a>
+                        <a th:if="${session.admin}" th:href="@{/films/modifierFilm(id=${film.id})}" class="link">Modifier les acteurs</a>
                     </div>
-                    <p class="vide" th:if="${film.acteurs.isEmpty()}">Aucun acteur dans ce film</p>
-                    <ul class="liste-acteurs">
-                        <li th:each="acteur : ${film.acteurs}">
-                            <span th:text="${acteur.nom + ' ' + acteur.prenom}">Nom Prénom</span>
-                            <span class="nationalite" th:text="${acteur.nationalite}">Nationalité</span>
+                    <p class="empty" th:if="${film.actors.isEmpty()}">Aucun acteur dans ce film</p>
+                    <ul class="actor-list">
+                        <li th:each="actor : ${film.actors}">
+                            <span th:text="${actor.lastName + ' ' + actor.firstName}">Nom Prénom</span>
+                            <span class="nationality" th:text="${actor.nationality}">Nationalité</span>
                         </li>
                     </ul>
                 </div>
 
-                <div class="bloc">
+                <div class="block">
                     <h2>Séances</h2>
                     <div class="actions" th:if="${session.admin}">
                         <a th:href="@{/seances/nouvelle(filmId=${film.id})}" class="btn btn-primary">Ajouter une séance</a>
                     </div>
-                    <p class="vide" th:if="${seances.isEmpty()}">Aucune séance programmée pour ce film</p>
-                    <table class="tableau" th:unless="${seances.isEmpty()}">
+                    <p class="empty" th:if="${screenings.isEmpty()}">Aucune séance programmée pour ce film</p>
+                    <table class="data-table" th:unless="${screenings.isEmpty()}">
                         <tr>
                             <th>Date</th><th>Salle</th><th>Version</th><th>Prix</th><th>Places restantes</th><th th:if="${session.admin}"></th>
                         </tr>
-                        <tr th:each="seance : ${seances}">
-                            <td th:text="${#temporals.format(seance.dateHeureDebut, 'dd/MM/yyyy HH:mm')}">01/01/2026 20:30</td>
-                            <td th:text="${seance.salle.nom}">Salle 1</td>
-                            <td th:text="${seance.version.libelle}">VF</td>
-                            <td th:text="${seance.prix} + ' €'">10 €</td>
-                            <td th:text="${places[seance.id] > 0} ? ${places[seance.id]} : 'Complet'">150</td>
-                            <td th:if="${session.admin}"><a th:href="@{/seances/{id}/modifier(id=${seance.id})}" class="btn">Modifier</a></td>
+                        <tr th:each="screening : ${screenings}">
+                            <td th:text="${#temporals.format(screening.startDateTime, 'dd/MM/yyyy HH:mm')}">01/01/2026 20:30</td>
+                            <td th:text="${screening.room.name}">Salle 1</td>
+                            <td th:text="${screening.version.label}">VF</td>
+                            <td th:text="${screening.price} + ' €'">10 €</td>
+                            <td th:text="${remainingSeats[screening.id] > 0} ? ${remainingSeats[screening.id]} : 'Complet'">150</td>
+                            <td th:if="${session.admin}"><a th:href="@{/seances/{id}/modifier(id=${screening.id})}" class="btn">Modifier</a></td>
                         </tr>
                     </table>
                 </div>

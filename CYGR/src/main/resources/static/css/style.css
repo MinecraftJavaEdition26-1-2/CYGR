@@ -10,7 +10,7 @@
   --text-2: #a8a8b0;
   --muted: #86868e;
   --accent: #d9584f;
-  --rouge-logo: #e2002c;
+  --logo-red: #e2002c;
   --danger: #e5675f;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -57,20 +57,20 @@ p { margin: 0; }
 }
 .nav a:hover { color: var(--text); background: var(--surface-2); }
 /* Lien de la page en cours : texte clair et trait du même rouge que le logo, posé sur le bas de l'en-tête */
-.nav a.actif { position: relative; color: var(--text); font-weight: 500; }
-.nav a.actif::after {
+.nav a.current { position: relative; color: var(--text); font-weight: 500; }
+.nav a.current::after {
   content: "";
   position: absolute;
   left: 12px;
   right: 12px;
   bottom: -13px;
   height: 2px;
-  background: var(--rouge-logo);
+  background: var(--logo-red);
 }
-.nav-compte { margin-left: auto; align-items: center; }
-.bienvenue { padding: 0 12px; color: var(--text-2); font-size: 14px; }
-.nav-compte a.btn-primary { color: var(--bg); }
-.nav-compte a.btn-primary:hover { background: #d4d4d9; }
+.nav-account { margin-left: auto; align-items: center; }
+.welcome { padding: 0 12px; color: var(--text-2); font-size: 14px; }
+.nav-account a.btn-primary { color: var(--bg); }
+.nav-account a.btn-primary:hover { background: #d4d4d9; }
 
 /* Titre de page */
 
@@ -84,14 +84,14 @@ p { margin: 0; }
 }
 h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 
-.retour {
+.back-link {
   display: inline-flex;
   margin-bottom: 24px;
   color: var(--text-2);
   font-size: 14px;
   transition: color 150ms var(--ease);
 }
-.retour:hover { color: var(--text); }
+.back-link:hover { color: var(--text); }
 
 /* Boutons */
 
@@ -134,13 +134,13 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 
 /* Fiches de films */
 
-.grille-films {
+.film-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 24px;
 }
 
-.fiche {
+.film-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -149,16 +149,16 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   border-radius: 12px;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
 }
-.fiche:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.film-card:hover { background: var(--surface-2); border-color: var(--line-strong); }
 
-.affiche { aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; }
+.poster { aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; }
 /* color transparent : si l'URL de l'affiche est cassée, on garde un fond neutre au lieu du texte alt */
-.affiche img { width: 100%; height: 100%; object-fit: cover; color: transparent; }
+.poster img { width: 100%; height: 100%; object-fit: cover; color: transparent; }
 
-.fiche-corps { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; }
-.fiche-corps .fiche-meta { margin-top: auto; }
-.fiche-titre { font-size: 15px; line-height: 20px; }
-.fiche-meta {
+.film-card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 16px; }
+.film-card-body .film-card-meta { margin-top: auto; }
+.film-card-title { font-size: 15px; line-height: 20px; }
+.film-card-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -171,13 +171,13 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 /* Page d'un film */
 
 .film { display: grid; grid-template-columns: 320px 1fr; gap: 48px; align-items: start; }
-.film .affiche {
+.film .poster {
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
 }
-.film-infos { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
-.film-infos h1 { font-size: 40px; line-height: 44px; letter-spacing: -0.02em; }
+.film-info { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
+.film-info h1 { font-size: 40px; line-height: 44px; letter-spacing: -0.02em; }
 .film-meta {
   display: flex;
   flex-wrap: wrap;
@@ -190,21 +190,21 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
 }
 .synopsis { max-width: 64ch; color: var(--text-2); font-size: 16px; line-height: 26px; }
 
-.bloc h2 { margin-bottom: 8px; color: var(--muted); font-size: 14px; }
+.block h2 { margin-bottom: 8px; color: var(--muted); font-size: 14px; }
 
-.liste-acteurs { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.liste-acteurs li {
+.actor-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.actor-list li {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.liste-acteurs .nationalite { color: var(--muted); font-size: 14px; }
+.actor-list .nationality { color: var(--muted); font-size: 14px; }
 
 /* Listes en lignes (acteurs, choix d'un film à modifier ou supprimer) */
 
-.lignes {
+.line-list {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -212,7 +212,7 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.ligne {
+.line {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -221,21 +221,21 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   padding: 12px 16px;
   border-top: 1px solid var(--line);
 }
-.ligne:first-child { border-top: 0; }
-.ligne .affiche { width: 40px; flex: none; border-radius: 4px; }
+.line:first-child { border-top: 0; }
+.line .poster { width: 40px; flex: none; border-radius: 4px; }
 /* Photo d'un acteur : vignette ronde, cadrée vers le haut pour garder le visage */
 .photo { width: 48px; height: 48px; flex: none; overflow: hidden; border-radius: 50%; background: var(--surface-2); }
 .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; color: transparent; }
 /* En-tête de la page d'un acteur : grande photo à gauche du nom */
-.acteur-entete { display: flex; align-items: center; gap: 20px; }
-.photo-grande { width: 96px; height: 96px; border: 1px solid var(--line); }
-.ligne-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ligne-titre { font-size: 15px; font-weight: 500; }
-.ligne-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.actor-header { display: flex; align-items: center; gap: 20px; }
+.photo-large { width: 96px; height: 96px; border: 1px solid var(--line); }
+.line-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.line-title { font-size: 15px; font-weight: 500; }
+.line-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 /* Formulaires */
 
-.formulaire {
+.form {
   max-width: 560px;
   display: flex;
   flex-direction: column;
@@ -245,12 +245,12 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.champs-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.champ { display: flex; flex-direction: column; gap: 8px; }
-.champ label { color: var(--text-2); font-size: 14px; }
-.champ input,
-.champ select,
-.champ textarea {
+.field-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { color: var(--text-2); font-size: 14px; }
+.field input,
+.field select,
+.field textarea {
   width: 100%;
   height: 40px;
   padding: 0 12px;
@@ -261,23 +261,23 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   font: inherit;
   transition: border-color 150ms var(--ease);
 }
-.champ textarea { height: auto; min-height: 120px; padding: 8px 12px; resize: vertical; }
-.champ input:focus,
-.champ textarea:focus { outline: none; border-color: var(--accent); }
-.formulaire .actions { margin-top: 4px; }
-.champ-erreur { color: var(--danger); font-size: 13px; }
+.field textarea { height: auto; min-height: 120px; padding: 8px 12px; resize: vertical; }
+.field input:focus,
+.field textarea:focus { outline: none; border-color: var(--accent); }
+.form .actions { margin-top: 4px; }
+.field-error { color: var(--danger); font-size: 13px; }
 
 /* Modification d'un film : infos à gauche, acteurs à cocher à droite */
 
-.modif-film {
+.film-edit {
   display: grid;
   grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
-.modif-film .formulaire { max-width: none; }
+.film-edit .form { max-width: none; }
 
-.panneau-acteurs {
+.actors-panel {
   position: sticky;
   top: 24px;
   display: flex;
@@ -288,11 +288,11 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.panneau-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.panneau-tete h2 { font-size: 16px; }
-.compteur { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.panel-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.panel-header h2 { font-size: 16px; }
+.counter { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-.filtre-acteurs {
+.actor-filter {
   width: 100%;
   height: 36px;
   padding: 0 12px;
@@ -303,9 +303,9 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   font: inherit;
   transition: border-color 150ms var(--ease);
 }
-.filtre-acteurs:focus { outline: none; border-color: var(--accent); }
+.actor-filter:focus { outline: none; border-color: var(--accent); }
 
-.choix-acteurs {
+.actor-choices {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -316,7 +316,7 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-.choix-acteur {
+.actor-choice {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -326,42 +326,42 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   cursor: pointer;
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
 }
-.choix-acteur[hidden] { display: none; }
-.choix-acteur:hover { background: var(--surface-2); }
+.actor-choice[hidden] { display: none; }
+.actor-choice:hover { background: var(--surface-2); }
 /* acteur coché : ligne teintée avec la couleur d'accent */
-.choix-acteur:has(input:checked) { background: rgba(217, 88, 79, 0.08); border-color: rgba(217, 88, 79, 0.28); }
-.choix-acteur input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
-.choix-acteur .photo { width: 40px; height: 40px; }
-.aucun-resultat { padding: 16px 0; color: var(--muted); font-size: 14px; text-align: center; }
+.actor-choice:has(input:checked) { background: rgba(217, 88, 79, 0.08); border-color: rgba(217, 88, 79, 0.28); }
+.actor-choice input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.actor-choice .photo { width: 40px; height: 40px; }
+.no-result { padding: 16px 0; color: var(--muted); font-size: 14px; text-align: center; }
 
 /* Titre de bloc avec un lien à droite (ex. « Acteurs » sur la page d'un film) */
 
-.bloc-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-.bloc .bloc-tete h2 { margin-bottom: 0; }
-.lien { color: var(--text-2); font-size: 14px; transition: color 150ms var(--ease); }
-.lien:hover { color: var(--text); text-decoration: underline; }
+.block-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.block .block-header h2 { margin-bottom: 0; }
+.link { color: var(--text-2); font-size: 14px; transition: color 150ms var(--ease); }
+.link:hover { color: var(--text); text-decoration: underline; }
 
 /* États vides */
 
-.vide {
+.empty {
   padding: 48px 16px;
   border: 1px dashed var(--line-strong);
   border-radius: 12px;
   color: var(--muted);
   text-align: center;
 }
-.bloc .vide { padding: 24px 16px; }
+.block .empty { padding: 24px 16px; }
 
 /* Messages de succès / d'erreur */
 
 .message { margin-bottom: 24px; padding: 12px 16px; border-radius: 8px; font-size: 14px; }
-.message.succes { background: rgba(70, 167, 88, 0.12); color: #7fcf8e; }
-.message.erreur { background: rgba(229, 103, 95, 0.12); color: var(--danger); }
+.message.success { background: rgba(70, 167, 88, 0.12); color: #7fcf8e; }
+.message.error { background: rgba(229, 103, 95, 0.12); color: var(--danger); }
 
 /* Barre de recherche */
 
-.recherche { display: flex; gap: 8px; margin-bottom: 24px; }
-.recherche input {
+.search-bar { display: flex; gap: 8px; margin-bottom: 24px; }
+.search-bar input {
   width: 320px;
   height: 36px;
   padding: 0 12px;
@@ -371,11 +371,11 @@ h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
   color: var(--text);
   font: inherit;
 }
-.recherche input:focus { outline: none; border-color: var(--accent); }
+.search-bar input:focus { outline: none; border-color: var(--accent); }
 
-a.ligne-titre:hover { text-decoration: underline; }
+a.line-title:hover { text-decoration: underline; }
 
-.recherche select {
+.search-bar select {
   height: 36px;
   padding: 0 12px;
   background: var(--surface);
@@ -384,35 +384,35 @@ a.ligne-titre:hover { text-decoration: underline; }
   color: var(--text);
   font: inherit;
 }
-.recherche input[type="date"] { width: auto; color-scheme: dark; }
+.search-bar input[type="date"] { width: auto; color-scheme: dark; }
 
 /* Fiche client */
 
-.fiche-client { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px; }
-.infos { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.infos li {
+.client-details { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px; }
+.info-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.info-list li {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
-.infos li > span:first-child { color: var(--muted); }
+.info-list li > span:first-child { color: var(--muted); }
 
-.tableau { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.tableau th,
-.tableau td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
-.tableau th { color: var(--muted); font-size: 14px; font-weight: 500; }
+.data-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data-table th,
+.data-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.data-table th { color: var(--muted); font-size: 14px; font-weight: 500; }
 /* Petite affiche à gauche du nom du film dans un tableau (ex. liste des séances) */
-.film-vignette { display: flex; align-items: center; gap: 12px; }
-.film-vignette .affiche { width: 40px; flex: none; border-radius: 4px; }
+.film-thumb { display: flex; align-items: center; gap: 12px; }
+.film-thumb .poster { width: 40px; flex: none; border-radius: 4px; }
 /* Bouton « Réserver » collé au bord droit du tableau */
-.tableau .col-reserver { padding-right: 0; text-align: right; }
+.data-table .reserve-col { padding-right: 0; text-align: right; }
 
 /* Case à cocher */
 
-.champ-case { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
-.champ-case input { width: 16px; height: 16px; accent-color: var(--accent); }
+.checkbox-field { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
+.checkbox-field input { width: 16px; height: 16px; accent-color: var(--accent); }
 
 /* Bootstrap : on règle ses variables --bs-* pour garder les couleurs du site.
    Aucun effet sur les pages qui ne chargent pas Bootstrap. */
@@ -459,7 +459,7 @@ a.ligne-titre:hover { text-decoration: underline; }
 
 /* Accueil */
 
-.accueil {
+.home {
   min-height: calc(100vh - 57px);
   display: flex;
   flex-direction: column;
@@ -467,15 +467,15 @@ a.ligne-titre:hover { text-decoration: underline; }
   gap: 16px;
   padding-bottom: 80px;
 }
-.accueil h1 { font-size: 56px; line-height: 60px; letter-spacing: -0.03em; }
-.accueil p { color: var(--text-2); font-size: 18px; }
-.accueil .actions { margin-top: 16px; }
+.home h1 { font-size: 56px; line-height: 60px; letter-spacing: -0.03em; }
+.home p { color: var(--text-2); font-size: 18px; }
+.home .actions { margin-top: 16px; }
 
 /* Écrans moyens : les acteurs passent sous le formulaire du film */
 
 @media (max-width: 960px) {
-  .modif-film { grid-template-columns: 1fr; }
-  .panneau-acteurs { position: static; }
+  .film-edit { grid-template-columns: 1fr; }
+  .actors-panel { position: static; }
 }
 
 /* Petits écrans */
@@ -483,13 +483,13 @@ a.ligne-titre:hover { text-decoration: underline; }
 @media (max-width: 720px) {
   .container { padding: 0 16px; }
   .page { padding-top: 24px; }
-  .grille-films { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .film-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .film { grid-template-columns: 1fr; gap: 24px; }
-  .film .affiche { max-width: 240px; }
-  .film-infos h1 { font-size: 32px; line-height: 36px; }
-  .champs-trio { grid-template-columns: 1fr; }
-  .fiche-client { grid-template-columns: 1fr; }
-  .recherche input { width: 100%; }
-  .ligne { flex-wrap: wrap; }
-  .accueil h1 { font-size: 40px; line-height: 44px; }
+  .film .poster { max-width: 240px; }
+  .film-info h1 { font-size: 32px; line-height: 36px; }
+  .field-trio { grid-template-columns: 1fr; }
+  .client-details { grid-template-columns: 1fr; }
+  .search-bar input { width: 100%; }
+  .line { flex-wrap: wrap; }
+  .home h1 { font-size: 40px; line-height: 44px; }
 }

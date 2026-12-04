@@ -22,32 +22,32 @@ public class ClientApiController {
     }
 
     @GetMapping   // GET /api/v1/clients ou /api/v1/clients?recherche=dupont
-    public List<ClientResponse> lister(@RequestParam(required = false) String recherche) {
-        return clientService.rechercher(recherche).stream().map(ClientResponse::from).toList();
+    public List<ClientResponse> list(@RequestParam(name = "recherche", required = false) String search) {
+        return clientService.search(search).stream().map(ClientResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public ClientResponse lire(@PathVariable Long id) {
+    public ClientResponse get(@PathVariable Long id) {
         return ClientResponse.from(clientService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<ClientResponse> creer(@Valid @RequestBody ClientRequest request) {
-        Client client = clientService.enregistrer(request.toEntity());
+    public ResponseEntity<ClientResponse> create(@Valid @RequestBody ClientRequest request) {
+        Client client = clientService.save(request.toEntity());
         return ResponseEntity.created(URI.create("/api/v1/clients/" + client.getId()))
                 .body(ClientResponse.from(client));
     }
 
     @PutMapping("/{id}")
-    public ClientResponse modifier(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
+    public ClientResponse update(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
         Client client = request.toEntity();
-        client.setId(id);   // enregistrer() passe en mode "modification" et renvoie 404 si l'id n'existe pas
-        return ClientResponse.from(clientService.enregistrer(client));
+        client.setId(id);   // save() passe en mode "modification" et renvoie 404 si l'id n'existe pas
+        return ClientResponse.from(clientService.save(client));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void supprimer(@PathVariable Long id) {
-        clientService.supprimer(id);
+    public void delete(@PathVariable Long id) {
+        clientService.delete(id);
     }
 }

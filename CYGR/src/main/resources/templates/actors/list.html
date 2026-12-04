@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des acteurs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Acteurs</h1>
+            <div class="actions" th:if="${session.admin}">
+                <a th:href="@{/acteurs/formulaireModifier}" class="btn">Modifier un acteur</a>
+                <a th:href="@{/acteurs/formulaireSupprimer}" class="btn">Supprimer un acteur</a>
+                <a th:href="@{/acteurs/nouveau}" class="btn btn-primary">Ajouter un acteur</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <p class="empty" th:if="${actors.isEmpty()}">Aucun acteur disponible pour le moment</p>
+
+        <div class="line-list" th:unless="${actors.isEmpty()}">
+            <div class="line" th:each="actor : ${actors}">
+                <a class="photo" th:href="@{/acteurs/voirFilms(id=${actor.id})}" tabindex="-1">
+                    <img th:src="${actor.photo}" th:alt="${actor.firstName + ' ' + actor.lastName}">
+                </a>
+                <div class="line-text">
+                    <a class="line-title" th:href="@{/acteurs/voirFilms(id=${actor.id})}"
+                       th:text="${actor.firstName + ' ' + actor.lastName}">Prénom Nom</a>
+                    <span class="line-meta">
+                        <span th:text="${actor.nationality}">Nationalité</span>
+                        · <span th:text="${actor.films.size()}">0</span> film(s)
+                    </span>
+                </div>
+                <a th:href="@{/acteurs/voirFilms(id=${actor.id})}" class="btn">Voir ses films</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

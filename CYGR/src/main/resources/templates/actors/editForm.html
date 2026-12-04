@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier un acteur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/acteurs}" class="back-link">← Retour à la liste des acteurs</a>
+
+        <div class="page-head">
+            <h1>Modifier un acteur</h1>
+        </div>
+
+        <p class="empty" th:if="${actors.isEmpty()}">Aucun acteur à modifier</p>
+
+        <div class="line-list">
+            <form class="line" th:action="@{/acteurs/modifierActeur}" th:each="actor : ${actors}" method="get">
+                <input type="hidden" name="id" th:value="${actor.id}">
+                <div class="photo"><img th:src="${actor.photo}" th:alt="${actor.firstName + ' ' + actor.lastName}"></div>
+                <div class="line-text">
+                    <span class="line-title" th:text="${actor.firstName + ' ' + actor.lastName}">Prénom Nom</span>
+                    <span class="line-meta" th:text="${actor.nationality}">Nationalité</span>
+                </div>
+                <button type="submit" class="btn">Modifier cet acteur</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

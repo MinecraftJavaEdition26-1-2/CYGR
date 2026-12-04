@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier cet acteur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/acteurs}" class="back-link">← Retour à la liste des acteurs</a>
+
+        <div class="page-head">
+            <h1>Modifier l'acteur</h1>
+        </div>
+
+        <form class="form" th:action="@{/acteurs/enregistrer}" th:object="${actor}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="field">
+                <label>Nom</label>
+                <input type="text" required th:field="*{lastName}">
+            </div>
+            <div class="field">
+                <label>Prénom</label>
+                <input type="text" required th:field="*{firstName}">
+            </div>
+            <div class="field">
+                <label>Nationalité</label>
+                <input type="text" required th:field="*{nationality}">
+            </div>
+            <div class="field">
+                <label>URL de la photo</label>
+                <input type="text" required th:field="*{photo}">
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

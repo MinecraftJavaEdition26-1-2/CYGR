@@ -9,7 +9,7 @@
 <body>
     <header th:replace="~{fragments/header :: header}"></header>
 
-    <main class="container accueil">
+    <main class="container home">
         <h1>CYGR</h1>
         <p th:text="${message}">placeholder</p>
         <div class="actions">
@@ -17,15 +17,15 @@
             <a th:href="@{/acteurs}" class="btn">Voir les acteurs</a>
         </div>
 
-        <p class="vide" th:if="${films.isEmpty()}">Aucun film à l'affiche pour le moment</p>
+        <p class="empty" th:if="${films.isEmpty()}">Aucun film à l'affiche pour le moment</p>
         <p>Film à l'affiche </p>
-        <div class="grille-films">
-            <a class="fiche" th:each="film : ${films}" th:href="@{/films/detail(id=${film.id})}">
-                <div class="affiche">
-                    <img th:src="${film.affiche}" th:alt="${film.nom}">
+        <div class="film-grid">
+            <a class="film-card" th:each="film : ${films}" th:href="@{/films/detail(id=${film.id})}">
+                <div class="poster">
+                    <img th:src="${film.poster}" th:alt="${film.title}">
                 </div>
-                <div class="fiche-corps">
-                    <h2 class="fiche-titre" th:text="${film.nom}">Nom du film</h2>
+                <div class="film-card-body">
+                    <h2 class="film-card-title" th:text="${film.title}">Nom du film</h2>
                 </div>
             </a>
         </div>

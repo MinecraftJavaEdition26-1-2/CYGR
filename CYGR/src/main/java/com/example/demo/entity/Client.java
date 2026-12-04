@@ -18,21 +18,21 @@ public class Client {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String nom;
-    private String prenom;
+    private String lastName;
+    private String firstName;
     private String email;
-    private String motDePasse;
+    private String password;
 
     @Past
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate dateNaissance;
+    private LocalDate birthDate;
 
-    private boolean isEtudiant;
+    private boolean isStudent;
     private boolean isAdmin;
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "carte_id")
-    private CarteFidelite carte;
+    @JoinColumn(name = "card_id")
+    private LoyaltyCard card;
 
     @OneToMany(mappedBy = "client")
     private List<Reservation> reservations = new ArrayList<>();

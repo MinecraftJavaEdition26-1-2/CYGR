@@ -10,7 +10,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.entity.Client;
 import com.example.demo.entity.Reservation;
-import com.example.demo.service.CarteFideliteService;
+import com.example.demo.service.LoyaltyCardService;
 import com.example.demo.service.ClientService;
 
 import jakarta.servlet.http.HttpSession;
@@ -29,17 +29,17 @@ public class InfoController {
     public String info(HttpSession session, Model model, RedirectAttributes redirectAttributes) {
         Long clientId = (Long) session.getAttribute("clientId");
         if (clientId == null) {
-            redirectAttributes.addFlashAttribute("erreur", "Connectez-vous pour voir vos informations");
+            redirectAttributes.addFlashAttribute("error", "Connectez-vous pour voir vos informations");
             return "redirect:/login";
         }
         Client client = clientService.findById(clientId);
         // les plus récentes séances en premier
         List<Reservation> reservations = client.getReservations().stream()
-                .sorted(Comparator.comparing((Reservation r) -> r.getSeance().getDateHeureDebut()).reversed())
+                .sorted(Comparator.comparing((Reservation r) -> r.getScreening().getStartDateTime()).reversed())
                 .toList();
         model.addAttribute("client", client);
         model.addAttribute("reservations", reservations);
-        model.addAttribute("seuilPlaceOfferte", CarteFideliteService.SEUIL_PLACE_OFFERTE);
-        return "compte/info";
+        model.addAttribute("freeSeatThreshold", LoyaltyCardService.FREE_SEAT_THRESHOLD);
+        return "account/info";
     }
 }

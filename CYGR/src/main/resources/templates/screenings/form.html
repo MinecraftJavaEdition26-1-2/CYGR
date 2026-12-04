@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Séance</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/seances}" class="back-link">← Retour à la liste des séances</a>
+
+        <div class="page-head">
+            <h1 th:text="${screening.id == null} ? 'Nouvelle séance' : 'Modifier la séance'">Nouvelle séance</h1>
+        </div>
+
+        <p class="message error" th:if="${error}" th:text="${error}"></p>
+
+        <form class="form" th:action="@{/seances/enregistrer}" th:object="${screening}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="field">
+                <label for="filmId">Film</label>
+                <select id="filmId" name="filmId" required>
+                    <option value="" disabled th:selected="${filmId == null}">Choisir un film</option>
+                    <option th:each="film : ${films}"
+                            th:value="${film.id}"
+                            th:text="${film.title}"
+                            th:selected="${film.id == filmId}">Nom du film</option>
+                </select>
+                <p class="message error" th:if="${#fields.hasErrors('film')}" th:errors="*{film}"></p>
+            </div>
+            <div class="field">
+                <label for="roomId">Salle</label>
+                <select id="roomId" name="roomId" required>
+                    <option value="" disabled th:selected="${roomId == null}">Choisir une salle</option>
+                    <option th:each="room : ${rooms}"
+                            th:value="${room.id}"
+                            th:text="${room.name + ' (' + room.capacity + ' places)'}"
+                            th:selected="${room.id == roomId}">Nom de la salle</option>
+                </select>
+                <p class="message error" th:if="${#fields.hasErrors('room')}" th:errors="*{room}"></p>
+            </div>
+            <div class="field">
+                <label for="startDateTime">Date et heure de début</label>
+                <input type="datetime-local" id="startDateTime" required th:field="*{startDateTime}">
+                <p class="message error" th:if="${#fields.hasErrors('startDateTime')}" th:errors="*{startDateTime}"></p>
+            </div>
+            <div class="field">
+                <label for="version">Version</label>
+                <select id="version" required th:field="*{version}">
+                    <option th:each="version : ${versions}" th:value="${version}" th:text="${version.label}">VF</option>
+                </select>
+                <p class="message error" th:if="${#fields.hasErrors('version')}" th:errors="*{version}"></p>
+            </div>
+            <div class="field">
+                <label for="price">Prix (€)</label>
+                <input type="number" id="price" required min="0.01" step="0.01" th:field="*{price}">
+                <p class="message error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Enregistrer la séance</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

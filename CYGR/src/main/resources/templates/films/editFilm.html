@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier ce film</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/films}" class="back-link">← Retour à la liste des films</a>
+
+        <div class="page-head">
+            <h1>Modifier le film</h1>
+        </div>
+
+        <!-- un seul formulaire : les infos du film à gauche, les acteurs à cocher à droite -->
+        <form class="film-edit" th:action="@{/films/enregistrer}" th:object="${film}" method="post">
+            <div class="form">
+                <input type="hidden" th:field="*{id}">
+                <div class="field">
+                    <label for="title">Nom</label>
+                    <input type="text" required th:field="*{title}">
+                </div>
+                <div class="field-trio">
+                    <div class="field">
+                        <label for="releaseYear">Année de sortie</label>
+                        <input type="number" required th:field="*{releaseYear}">
+                    </div>
+                    <div class="field">
+                        <label for="duration">Durée en minutes</label>
+                        <input type="number" required th:field="*{duration}">
+                    </div>
+                    <div class="field">
+                        <label for="age">Age minimum</label>
+                        <input type="number" required th:field="*{age}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="poster">URL de l'affiche</label>
+                    <input type="text" required th:field="*{poster}">
+                </div>
+                <div class="field">
+                    <label for="synopsis">Synopsis</label>
+                    <textarea required th:field="*{synopsis}"></textarea>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                </div>
+            </div>
+
+            <section class="actors-panel">
+                <div class="panel-header">
+                    <h2>Acteurs du film</h2>
+                    <span class="counter" id="actor-counter"
+                          th:text="${filmActorIds.size() + ' sélectionné(s)'}">0 sélectionné(s)</span>
+                </div>
+
+                <p class="empty" th:if="${actors.isEmpty()}">Aucun acteur enregistré</p>
+
+                <th:block th:unless="${actors.isEmpty()}">
+                    <input type="search" class="actor-filter" id="actor-filter"
+                           placeholder="Rechercher un acteur" aria-label="Rechercher un acteur">
+
+                    <div class="actor-choices" id="actor-choices">
+                        <label class="actor-choice" th:each="actor : ${actors}"
+                               th:attr="data-name=${actor.firstName + ' ' + actor.lastName}">
+                            <input type="checkbox" name="actorIds" th:value="${actor.id}"
+                                   th:checked="${filmActorIds.contains(actor.id)}">
+                            <span class="photo">
+                                <img th:src="${actor.photo}" alt="" loading="lazy">
+                            </span>
+                            <span class="line-text">
+                                <span class="line-title" th:text="${actor.firstName + ' ' + actor.lastName}">Prénom Nom</span>
+                                <span class="line-meta" th:text="${actor.nationality}">Nationalité</span>
+                            </span>
+                        </label>
+                        <p class="no-result" id="no-result" hidden>Aucun acteur ne correspond</p>
+                    </div>
+                </th:block>
+            </section>
+        </form>
+    </main>
+
+    <script>
+        // compteur d'acteurs cochés et filtre par nom (sans recharger la page)
+        (function () {
+            const list = document.getElementById('actor-choices');
+            if (!list) return;
+            const counter = document.getElementById('actor-counter');
+            const filter = document.getElementById('actor-filter');
+            const noResult = document.getElementById('no-result');
+            const rows = Array.from(list.querySelectorAll('.actor-choice'));
+            const stripAccents = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+            list.addEventListener('change', () => {
+                counter.textContent = list.querySelectorAll('input:checked').length + ' sélectionné(s)';
+            });
+
+            filter.addEventListener('input', () => {
+                const query = stripAccents(filter.value.trim());
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const match = stripAccents(row.dataset.name).includes(query);
+                    row.hidden = !match;
+                    if (match) visibleCount++;
+                });
+                noResult.hidden = visibleCount > 0;
+            });
+        })();
+    </script>
+</body>
+</html>

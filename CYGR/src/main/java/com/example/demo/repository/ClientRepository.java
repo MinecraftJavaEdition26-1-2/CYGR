@@ -8,8 +8,8 @@ import com.example.demo.entity.Client;
 
 
 public interface ClientRepository extends JpaRepository<Client,Long>{
-    List<Client> findByNomContainingIgnoreCaseOrEmailContainingIgnoreCaseOrPrenomContainingIgnoreCase(String nom, String email, String prenom);
+    List<Client> findByLastNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrFirstNameContainingIgnoreCase(String lastName, String email, String firstName);
     Optional<Client> findByEmail(String email);
     boolean existsByEmail(String email);
-    List<Client> findByCarteIsNull();
+    List<Client> findByCardIsNull();
 }

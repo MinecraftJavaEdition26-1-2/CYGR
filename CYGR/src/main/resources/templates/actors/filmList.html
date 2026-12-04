@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Films de ' + actor.firstName + ' ' + actor.lastName}">Films de l'acteur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/acteurs}" class="back-link">← Retour à la liste des acteurs</a>
+
+        <div class="page-head">
+            <div class="actor-header">
+                <div class="photo photo-large">
+                    <img th:src="${actor.photo}" th:alt="${actor.firstName + ' ' + actor.lastName}">
+                </div>
+                <div>
+                    <h1 th:text="${actor.firstName + ' ' + actor.lastName}">Prénom Nom</h1>
+                    <div class="film-meta">
+                        <span th:text="${actor.nationality}">Nationalité</span>
+                        <span>· <span th:text="${films.size()}">0</span> film(s)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="actions" th:if="${session.admin}">
+                <a th:href="@{/acteurs/modifierActeur(id=${actor.id})}" class="btn">Modifier l'acteur</a>
+            </div>
+        </div>
+
+        <p class="empty" th:if="${films.isEmpty()}">Cet acteur n'a joué dans aucun film</p>
+
+        <!-- mêmes cartes que sur la page /films -->
+        <div class="film-grid" th:unless="${films.isEmpty()}">
+            <a class="film-card" th:each="film : ${films}" th:href="@{/films/detail(id=${film.id})}">
+                <div class="poster">
+                    <img th:src="${film.poster}" th:alt="${film.title}">
+                </div>
+                <div class="film-card-body">
+                    <h2 class="film-card-title" th:text="${film.title}">Nom du film</h2>
+                    <div class="film-card-meta">
+                        <span><span th:text="${film.releaseYear}">2010</span> · <span th:text="${film.duration}">148</span> min</span>
+                        <span class="age"><span th:text="${film.age}">12</span>+</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </main>
+</body>
+</html>

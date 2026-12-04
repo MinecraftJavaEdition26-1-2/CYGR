@@ -1,5 +1,16 @@
 # CYGR - Gestion de cinéma
 
+> **Modifications depuis la soutenance**
+>
+> - **Code passé en anglais** : classes, méthodes, variables, fichiers, templates, classes CSS et tables
+>   ont été renommés en anglais. Le site reste en français (textes affichés, messages, URLs et clés JSON
+>   de l'API). La correspondance avec les anciens noms français est donnée dans [GLOSSARY.md](GLOSSARY.md).
+> - **Correction du bug à la création d'un compte** : après une inscription (ou une connexion) depuis un
+>   navigateur sans cookie de session, la redirection vers l'accueil provoquait une erreur 500. Tomcat
+>   ajoutait `;jsessionid=...` à l'URL, qui ne correspondait plus à la route `/`. La session passe
+>   désormais uniquement par cookie (`server.servlet.session.tracking-modes=cookie` dans
+>   `application.properties`).
+
 Application web de gestion d'un cinéma réalisée en Spring Boot.
 Elle permet de gérer les films, les acteurs, les salles, les séances, les clients et leurs réservations,
 avec une partie publique pour les visiteurs et une partie d'administration pour les admins.
@@ -80,6 +91,12 @@ Une API JSON est exposée sous `/api/v1` :
 | Films     | `GET /api/v1/films?recherche=`, `GET/PUT/DELETE /api/v1/films/{id}`                        |
 | Séances   | `GET /api/v1/seances?salleId=&filmId=`, `POST /api/v1/seances`, `GET/PUT/DELETE /api/v1/seances/{id}` |
 | Clients   | `GET /api/v1/clients?recherche=`, `POST /api/v1/clients`, `GET/PUT/DELETE /api/v1/clients/{id}` |
+
+## Conventions de nommage
+
+Le code (classes, méthodes, variables, fichiers, templates, classes CSS, tables) est en anglais.
+Le site reste en français : textes affichés, messages, URLs et clés JSON de l'API.
+La correspondance avec les anciens noms français est dans [GLOSSARY.md](GLOSSARY.md).
 
 ## Base de données
 

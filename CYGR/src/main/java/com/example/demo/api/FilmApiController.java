@@ -37,28 +37,28 @@ public class FilmApiController {
     }
 
     @GetMapping //GET /api/v1/films?recherche=minecraft
-    public List<FilmResponse> lister(@RequestParam(required = false) String recherche){
-        return filmService.rechercherParNom(recherche).stream().map(FilmResponse::from).toList();
+    public List<FilmResponse> list(@RequestParam(name = "recherche", required = false) String search){
+        return filmService.searchByTitle(search).stream().map(FilmResponse::from).toList();
     }
 
     @GetMapping("{id}")// GET /api/v1/films/1
-    public FilmResponse lire(@PathVariable Long id) {
+    public FilmResponse get(@PathVariable Long id) {
         return FilmResponse.from(filmService.findById(id));
     }
-    
+
     @PutMapping("/{id}")
-    public FilmResponse modifier(@PathVariable Long id, @Valid @RequestBody FilmRequest request) {
-        return FilmResponse.from(filmService.modifier(id, request.toEntity()));
+    public FilmResponse update(@PathVariable Long id, @Valid @RequestBody FilmRequest request) {
+        return FilmResponse.from(filmService.update(id, request.toEntity()));
     }
 
     @PostMapping // POST /api/v1/films
-    public ResponseEntity<FilmResponse> creer(@Valid @RequestBody FilmRequest request) {
+    public ResponseEntity<FilmResponse> create(@Valid @RequestBody FilmRequest request) {
         Film film = filmRepository.save(request.toEntity());
         return ResponseEntity.created(URI.create("/api/v1/films/" + film.getId())).body(FilmResponse.from(film));
     }
 
     @DeleteMapping("/{id}") // DELETE /api/v1/films/1
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         filmService.deleteById(id);
         return ResponseEntity.noContent().build();
     }

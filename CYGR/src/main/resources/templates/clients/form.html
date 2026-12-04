@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/clients}" class="back-link">← Retour à la liste des clients</a>
+
+        <div class="page-head">
+            <h1 th:text="${clients.id == null} ? 'Nouveau client' : 'Modifier le client'"></h1>
+        </div>
+
+        <form class="form" th:action="@{/clients/enregistrer}" th:object="${clients}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="field">
+                <label>Nom</label>
+                <input type="text" id="lastName" required th:field="*{lastName}">
+            </div>
+            <div class="field">
+                <label>Prenom</label>
+                <input type="text" id="firstName" required th:field="*{firstName}">
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" id="email" required th:field="*{email}">
+            </div>
+            <div class="field">
+                <label>Date de naissance</label>
+                <input type="date" id="birthDate" required th:field="*{birthDate}" th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+            </div>
+            <div class="checkbox-field">
+                <input type="checkbox" id="student" th:field="*{student}">
+                <label for="student">Étudiant</label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Enregistrer le client</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

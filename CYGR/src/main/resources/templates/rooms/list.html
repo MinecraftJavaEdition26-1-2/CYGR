@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des salles</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Salles</h1>
+            <div class="actions" th:if="${session.admin}">
+                <a th:href="@{/salles/nouvelle}" class="btn btn-primary">Ajouter une salle</a>
+            </div>
+        </div>
+
+        <p class="message success" th:if="${success}" th:text="${success}"></p>
+        <p class="message error" th:if="${error}" th:text="${error}"></p>
+
+        <p class="empty" th:if="${rooms.isEmpty()}">Aucune salle disponible pour le moment</p>
+
+        <div class="line-list">
+            <div class="line" th:each="room : ${rooms}">
+                <div class="line-text">
+                    <a class="line-title" th:href="@{/salles/{id}(id=${room.id})}" th:text="${room.name}">Nom de la salle</a>
+                    <span class="line-meta"><span th:text="${room.capacity}">100</span> places</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

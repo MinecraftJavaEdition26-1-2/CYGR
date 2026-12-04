@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des clients</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <div class="page-head">
+            <h1>Clients</h1>
+            <div class="actions">
+                <a th:href="@{/clients/nouveau}" class="btn btn-primary">Ajouter un client</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <!-- name="recherche" : nom du paramètre gardé en français car visible dans l'URL -->
+        <form class="search-bar" th:action="@{/clients}" method="get">
+            <input type="text" name="recherche" th:value="${search}" placeholder="Nom ou email">
+            <button type="submit" class="btn">Rechercher</button>
+            <a th:href="@{/clients}" class="btn">Effacer</a>
+        </form>
+
+        <p class="empty" th:if="${clients.isEmpty()}">Aucun client pour le moment</p>
+
+        <div class="line-list">
+            <div class="line" th:each="client : ${clients}">
+                <div class="line-text">
+                    <a class="line-title" th:href="@{/clients/{id}(id=${client.id})}" th:text="${client.firstName + ' ' + client.lastName}"></a>
+                    <span class="line-meta"><span th:text="${client.email}"></span> · né(e) le <span th:text="${#temporals.format(client.birthDate, 'dd/MM/yyyy')}"></span></span>
+                </div>
+                <span class="age" th:if="${client.student}">Étudiant</span>
+                <a th:href="@{/clients/{id}/modifier(id=${client.id})}" class="btn">Modifier</a>
+                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#confirmationModal" data-bs-message="Supprimer ce client ?">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
+</body>
+</html>

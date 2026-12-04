@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salle</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/salles}" class="back-link">← Retour à la liste des salles</a>
+
+        <div class="page-head">
+            <h1 th:text="${room.id == null} ? 'Nouvelle salle' : 'Modifier la salle'">Nouvelle salle</h1>
+        </div>
+
+        <p class="message error" th:if="${error}" th:text="${error}"></p>
+
+        <form class="form" th:action="@{/salles/enregistrer}" th:object="${room}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="field">
+                <label for="name">Nom</label>
+                <input type="text" id="name" required maxlength="50" th:field="*{name}">
+                <p class="message error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+            </div>
+            <div class="field">
+                <label for="capacity">Capacité (places)</label>
+                <input type="number" id="capacity" required min="1" th:field="*{capacity}">
+                <p class="message error" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></p>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Enregistrer la salle</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

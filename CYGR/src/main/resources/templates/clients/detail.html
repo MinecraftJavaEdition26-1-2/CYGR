@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche client</title>
+    <link th:replace="~{fragments/bootstrap :: css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/clients}" class="back-link">← Retour à la liste</a>
+
+        <div class="page-head">
+            <h1 th:text="${client.firstName + ' ' + client.lastName}">Fiche client</h1>
+            <div class="actions">
+                <a th:href="@{/clients/{id}/modifier(id=${client.id})}" class="btn">Modifier</a>
+                <form th:action="@{/clients/{id}/supprimer(id=${client.id})}" method="post">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#confirmationModal" data-bs-message="Supprimer ce client ?">Supprimer</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <div class="client-details">
+            <!-- Infos -->
+            <div class="block">
+                <h2>Informations</h2>
+                <ul class="info-list">
+                    <li><span>Email</span><span th:text="${client.email}"></span></li>
+                    <li><span>Date de naissance</span><span th:text="${#temporals.format(client.birthDate, 'dd/MM/yyyy')}"></span></li>
+                    <li><span>Étudiant</span><span th:text="${client.student} ? 'Oui' : 'Non'"></span></li>
+                </ul>
+            </div>
+
+            <!-- Carte de fidélité (1-1) -->
+            <div class="block">
+                <h2>Carte de fidélité</h2>
+                <ul class="info-list" th:if="${client.card != null}">
+                    <li><span>Numéro</span><span th:text="${client.card.number}"></span></li>
+                    <li><span>Points</span><span><span th:text="${client.card.points}"></span> / 100</span></li>
+                    <li><span>Créée le</span><span th:text="${#temporals.format(client.card.creationDate, 'dd/MM/yyyy')}"></span></li>
+                </ul>
+                <p class="message success" th:if="${client.card != null and client.card.points >= 100}"
+                   style="margin-top: 16px">
+                    Une place sera offerte à la prochaine réservation !
+                </p>
+                <p class="empty" th:if="${client.card == null}">Ce client n'a pas encore de carte</p>
+            </div>
+        </div>
+
+        <!-- Historique des réservations (1-N) -->
+        <div class="block">
+            <h2>Réservations</h2>
+            <p class="empty" th:if="${client.reservations.isEmpty()}">Aucune réservation</p>
+            <table class="data-table" th:unless="${client.reservations.isEmpty()}">
+                <tr>
+                    <th>Film</th><th>Séance</th><th>Places</th><th>Prix</th><th>Statut</th><th></th>
+                </tr>
+                <tr th:each="r : ${client.reservations}">
+                    <td th:text="${r.screening.film.title}"></td>
+                    <td th:text="${#temporals.format(r.screening.startDateTime, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <span th:text="${r.seatCount}"></span>
+                        <span th:if="${r.freeSeat}"> (dont 1 offerte)</span>
+                    </td>
+                    <td th:text="${r.totalPrice} + ' €'"></td>
+                    <td th:text="${r.status.name() == 'CONFIRMED'} ? 'Confirmée' : 'Annulée'"></td>
+                    <td>
+                        <form th:if="${r.status.name() == 'CONFIRMED'}"
+                              th:action="@{/clients/{id}/reservations/{rid}/annuler(id=${client.id}, rid=${r.id})}"
+                              method="post">
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                    data-bs-target="#confirmationModal" data-bs-message="Annuler cette réservation ?">Annuler</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Nouvelle réservation -->
+        <div class="block" style="margin-top: 40px">
+            <h2>Nouvelle réservation</h2>
+            <form class="search-bar" th:action="@{/clients/{id}(id=${client.id})}" method="get">
+                <select name="filmId">
+                    <option value="">Tous les films</option>
+                    <option th:each="f : ${films}" th:value="${f.id}" th:text="${f.title}"
+                            th:selected="${f.id == filmId}"></option>
+                </select>
+                <input type="date" name="date" th:value="${date}">
+                <button type="submit" class="btn">Filtrer</button>
+                <a th:href="@{/clients/{id}(id=${client.id})}" class="btn">Effacer</a>
+            </form>
+            <p class="empty" th:if="${screenings.isEmpty()}">Aucune séance à venir</p>
+            <form class="form" th:unless="${screenings.isEmpty()}"
+                  th:action="@{/clients/{id}/reserver(id=${client.id})}" method="post">
+                <div class="field">
+                    <label for="screeningId">Séance</label>
+                    <select id="screeningId" name="screeningId" required>
+                        <option th:each="s : ${screenings}" th:value="${s.id}"
+                                th:text="${s.film.title + ' – ' + #temporals.format(s.startDateTime, 'dd/MM HH:mm') + ' – ' + s.room.name + ' – ' + s.price + ' €'}">
+                        </option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="seatCount">Nombre de places</label>
+                    <input id="seatCount" type="number" name="seatCount" min="1" value="1" required>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Réserver</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/bootstrap :: confirmation}"></div>
+</body>
+</html>

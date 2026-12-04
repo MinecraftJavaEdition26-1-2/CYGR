@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.example.demo.dto.InscriptionRequest;
+import com.example.demo.dto.RegistrationRequest;
 import com.example.demo.entity.Client;
-import com.example.demo.exception.RegleMetierException;
+import com.example.demo.exception.BusinessRuleException;
 import com.example.demo.service.ClientService;
 
 import jakarta.servlet.http.HttpSession;
@@ -33,20 +33,20 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String email, @RequestParam String motDePasse, HttpSession session, Model model) {
+    public String login(@RequestParam String email, @RequestParam String password, HttpSession session, Model model) {
         // On vérifie si les infos du clients sont correctes
         try {
-            // si les infos sont pas bonnes clientService.connecter va lever une regle metier exception
+            // si les infos sont pas bonnes clientService.authenticate va lever une BusinessRuleException
             // donc on passe dans le catch
-            Client client = clientService.connecter(email, motDePasse);
+            Client client = clientService.authenticate(email, password);
             // Le client a réussi à se connecter donc on enregistre ses infos dans les cookies de sessions
             session.setAttribute("clientId", client.getId());
-            session.setAttribute("clientNom", client.getPrenom());
+            session.setAttribute("clientName", client.getFirstName());
             session.setAttribute("admin", client.isAdmin()); // lu par AdminInterceptor et les vues
             return "redirect:/";
-        } catch (RegleMetierException e) {
+        } catch (BusinessRuleException e) {
             // échec : on réaffiche le formulaire avec un message
-            model.addAttribute("erreur", e.getMessage());
+            model.addAttribute("error", e.getMessage());
             model.addAttribute("email", email);
             return "login/login";
         }
@@ -54,28 +54,28 @@ public class AuthController {
 
     @GetMapping("/inscription")
     // Méthode qui affiche la page avec le formulaire d'inscription
-    public String inscription(Model model) {
-        model.addAttribute("inscription", new InscriptionRequest());
-        return "login/inscription";
+    public String registerForm(Model model) {
+        model.addAttribute("registration", new RegistrationRequest());
+        return "login/register";
     }
 
     @PostMapping("/inscription")
-    public String inscription(@Valid @ModelAttribute("inscription") InscriptionRequest dto, BindingResult erreurs, HttpSession session, Model model) {
-        if (erreurs.hasErrors()) {
+    public String register(@Valid @ModelAttribute("registration") RegistrationRequest dto, BindingResult errors, HttpSession session, Model model) {
+        if (errors.hasErrors()) {
             // on réaffiche le formulaire avec les erreurs
             // Erreur type : ne pas mettre un champ obligatoire ou oublier le @ dans le mail
-            return "login/inscription"; 
+            return "login/register";
         }
         try {
-            Client client = clientService.inscrire(dto);
+            Client client = clientService.register(dto);
             // compte créé : on connecte directement le client et on passe ses infos à la session
             session.setAttribute("clientId", client.getId());
-            session.setAttribute("clientNom", client.getPrenom());
+            session.setAttribute("clientName", client.getFirstName());
             session.setAttribute("admin", client.isAdmin());
             return "redirect:/";
-        } catch (RegleMetierException e) {
-            model.addAttribute("erreur", e.getMessage());
-            return "login/inscription";
+        } catch (BusinessRuleException e) {
+            model.addAttribute("error", e.getMessage());
+            return "login/register";
         }
     }
 

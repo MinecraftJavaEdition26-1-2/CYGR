@@ -6,55 +6,55 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.demo.dto.InscriptionRequest;
+import com.example.demo.dto.RegistrationRequest;
 import com.example.demo.entity.Client;
-import com.example.demo.exception.RegleMetierException;
-import com.example.demo.exception.exception.RessourceIntrouvableException;
+import com.example.demo.exception.BusinessRuleException;
+import com.example.demo.exception.exception.ResourceNotFoundException;
 import com.example.demo.repository.ClientRepository;
 
 @Service
 public class ClientService {
-    
+
     private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
-    private final CarteFideliteService carteFideliteService;
+    private final LoyaltyCardService loyaltyCardService;
 
     public ClientService(ClientRepository clientRepository, PasswordEncoder passwordEncoder,
-                         CarteFideliteService carteFideliteService){
+                         LoyaltyCardService loyaltyCardService){
         this.clientRepository = clientRepository;
         this.passwordEncoder = passwordEncoder;
-        this.carteFideliteService = carteFideliteService;
+        this.loyaltyCardService = loyaltyCardService;
     }
 
     // Nouveau client (inscription, admin ou API) : sa carte de fidélité est créée en même temps
-    private Client creer(Client client) {
-        return carteFideliteService.creerCarte(clientRepository.save(client));
+    private Client create(Client client) {
+        return loyaltyCardService.createCard(clientRepository.save(client));
     }
 
     // Inscription : on hashe le mot de passe avant de l'enregistrer
     @Transactional // le client et sa carte sont enregistrés ensemble, ou pas du tout
-    public Client inscrire(InscriptionRequest dto) {
+    public Client register(RegistrationRequest dto) {
         if (clientRepository.existsByEmail(dto.getEmail())) {
-            throw new RegleMetierException("Cet email est déjà utilisé");
+            throw new BusinessRuleException("Cet email est déjà utilisé");
         }
         Client client = new Client();
-        client.setNom(dto.getNom());
-        client.setPrenom(dto.getPrenom());
+        client.setLastName(dto.getLastName());
+        client.setFirstName(dto.getFirstName());
         client.setEmail(dto.getEmail());
-        client.setDateNaissance(dto.getDateNaissance());
-        client.setEtudiant(dto.isEtudiant());
-        client.setMotDePasse(passwordEncoder.encode(dto.getMotDePasse()));
-        return creer(client);
+        client.setBirthDate(dto.getBirthDate());
+        client.setStudent(dto.isStudent());
+        client.setPassword(passwordEncoder.encode(dto.getPassword()));
+        return create(client);
     }
 
     // Connexion : matches() re-hashe le mot de passe saisi avec le salt du hash stocké et compare
-    public Client connecter(String email, String motDePasse) {
+    public Client authenticate(String email, String password) {
         // On vérifie le mail
         Client client = clientRepository.findByEmail(email)
-                .orElseThrow(() -> new RegleMetierException("Email ou mot de passe incorrect"));
+                .orElseThrow(() -> new BusinessRuleException("Email ou mot de passe incorrect"));
         // On vérifie le mot de passe
-        if (!passwordEncoder.matches(motDePasse, client.getMotDePasse())) {
-            throw new RegleMetierException("Email ou mot de passe incorrect");
+        if (!passwordEncoder.matches(password, client.getPassword())) {
+            throw new BusinessRuleException("Email ou mot de passe incorrect");
         }
         // Si on arrive jusque ici le client est valide on le renvoie
         return client;
@@ -65,27 +65,27 @@ public class ClientService {
     }
 
     @Transactional
-    public Client enregistrer(Client client){
+    public Client save(Client client){
         if (client.getId() == null) {          // création
-            return creer(client);
+            return create(client);
         }
-        Client existant = findById(client.getId());   // modification
-        existant.setNom(client.getNom());
-        existant.setPrenom(client.getPrenom());
-        existant.setEmail(client.getEmail());
-        existant.setDateNaissance(client.getDateNaissance());
-        existant.setEtudiant(client.isEtudiant());
-        return clientRepository.save(existant);
+        Client existing = findById(client.getId());   // modification
+        existing.setLastName(client.getLastName());
+        existing.setFirstName(client.getFirstName());
+        existing.setEmail(client.getEmail());
+        existing.setBirthDate(client.getBirthDate());
+        existing.setStudent(client.isStudent());
+        return clientRepository.save(existing);
     }
 
 
     @Transactional
-    public void supprimer(Long id){
-        Client client = findById(id); // lève une RegleMetierException si l'id n'existe pas
+    public void delete(Long id){
+        Client client = findById(id); // lève une BusinessRuleException si l'id n'existe pas
 
         // on ne supprime pas un client qui a des réservations
         if (!client.getReservations().isEmpty()) {
-            throw new RegleMetierException("Impossible de supprimer " + client.getPrenom() + " " + client.getNom()
+            throw new BusinessRuleException("Impossible de supprimer " + client.getFirstName() + " " + client.getLastName()
                     + " : ce client a " + client.getReservations().size() + " réservation(s)");
         }
 
@@ -93,15 +93,15 @@ public class ClientService {
     }
 
     public Client findById(Long id) {
-        return clientRepository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Client introuvable (id " + id + ")"));
+        return clientRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client introuvable (id " + id + ")"));
     }
 
 
-    public List<Client> rechercher(String texte) {
-    if (texte == null || texte.isBlank()) {
+    public List<Client> search(String text) {
+    if (text == null || text.isBlank()) {
         return clientRepository.findAll();
     }
-    return clientRepository.findByNomContainingIgnoreCaseOrEmailContainingIgnoreCaseOrPrenomContainingIgnoreCase(texte, texte,texte);
+    return clientRepository.findByLastNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrFirstNameContainingIgnoreCase(text, text,text);
 }
 
 }

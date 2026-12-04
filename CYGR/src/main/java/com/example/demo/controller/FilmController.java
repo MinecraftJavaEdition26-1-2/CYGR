@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import com.example.demo.entity.Acteur;
+import com.example.demo.entity.Actor;
 import com.example.demo.entity.Film;
-import com.example.demo.entity.Seance;
-import com.example.demo.exception.RegleMetierException;
+import com.example.demo.entity.Screening;
+import com.example.demo.exception.BusinessRuleException;
 import com.example.demo.service.FilmService;
-import com.example.demo.service.ActeurService;
-import com.example.demo.service.SeanceService;
+import com.example.demo.service.ActorService;
+import com.example.demo.service.ScreeningService;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -26,118 +26,118 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 
-@Controller 
+@Controller
 @RequestMapping("/films")
 public class FilmController {
-    
-    private final FilmService filmService;
-    private final ActeurService acteurService;
-    private final SeanceService seanceService;
 
-    public FilmController(FilmService filmService, ActeurService acteurService, SeanceService seanceService){
+    private final FilmService filmService;
+    private final ActorService actorService;
+    private final ScreeningService screeningService;
+
+    public FilmController(FilmService filmService, ActorService actorService, ScreeningService screeningService){
         this.filmService = filmService;
-        this.acteurService = acteurService;
-        this.seanceService = seanceService;
+        this.actorService = actorService;
+        this.screeningService = screeningService;
     }
 
     @GetMapping //GET /films
-    public String liste(Model model){
+    public String list(Model model){
         model.addAttribute("films", filmService.findAll());
-        return "films/liste"; //affiche template/films/liste.html
+        return "films/list"; //affiche template/films/list.html
     }
 
     @GetMapping("/detail") // GET /films/detail?id=...
     public String detail(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("film", filmService.findById(id));
-            List<Seance> seances = seanceService.findByFilm(id);
-            model.addAttribute("seances", seances);
-            model.addAttribute("places", seanceService.placesRestantesParSeance(seances));
-        } catch (RegleMetierException e) {
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+            List<Screening> screenings = screeningService.findByFilm(id);
+            model.addAttribute("screenings", screenings);
+            model.addAttribute("remainingSeats", screeningService.remainingSeatsByScreening(screenings));
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/films"; // film introuvable : retour à la liste avec le message
         }
         return "films/detail";
     }
 
     @GetMapping("/nouveau") // GET /films/nouveau
-    public String nouveau(Model model) {
+    public String addForm(Model model) {
         model.addAttribute("film", new Film());
-        return "films/formulaireAjout";
+        return "films/addForm";
     }
 
     @PostMapping("/enregistrer") // POST /films/enregistrer
-    public String enregistrer(@ModelAttribute Film film, @RequestParam(required = false) List<Long> idActeurs,
-                              RedirectAttributes redirectAttributes) {
-        boolean creation = film.getId() == null; // pas encore d'id = nouveau film
+    public String save(@ModelAttribute Film film, @RequestParam(required = false) List<Long> actorIds,
+                       RedirectAttributes redirectAttributes) {
+        boolean isNew = film.getId() == null; // pas encore d'id = nouveau film
         try{
-            if (creation) {
-                filmService.enregistrer(film);
+            if (isNew) {
+                filmService.save(film);
             } else {
                 // On ne sauvegarde pas "film" tel quel : on met à jour le film existant
                 // avec les champs du formulaire et les acteurs cochés.
-                filmService.modifier(film.getId(), film, idActeurs);
+                filmService.update(film.getId(), film, actorIds);
             }
-            redirectAttributes.addFlashAttribute("succes", creation ? "Film ajouté" : "Film modifié");
-        }catch (RegleMetierException e){
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+            redirectAttributes.addFlashAttribute("success", isNew ? "Film ajouté" : "Film modifié");
+        }catch (BusinessRuleException e){
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/films";
     }
 
     @GetMapping("/formulaireSupprimer") // GET /films/formulaireSupprimer
-    public String formulaireSupprimer(Model model) {
+    public String deleteForm(Model model) {
         model.addAttribute("films", filmService.findAll());
-        return "films/formulaireSupprimer";
+        return "films/deleteForm";
     }
 
     @PostMapping("/supprimer") // POST /films/supprimer
-    public String supprimer(@RequestParam long id, RedirectAttributes redirectAttributes) {
+    public String delete(@RequestParam long id, RedirectAttributes redirectAttributes) {
         try {
             filmService.deleteById(id);
-            redirectAttributes.addFlashAttribute("succes", "Film supprimé");
-        } catch (RegleMetierException e) {
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+            redirectAttributes.addFlashAttribute("success", "Film supprimé");
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/films";
     }
 
     @GetMapping("/formulaireModifier") // GET /films/formulaireModifier
-    public String formulaireModifier(Model model) {
+    public String editForm(Model model) {
         model.addAttribute("films", filmService.findAll());
-        return "films/formulaireModifier";
+        return "films/editForm";
     }
 
     @GetMapping("/modifierFilm") // GET /films/modifierFilm?id=...
-    public String modifierFilm(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
+    public String editFilm(@RequestParam long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             Film film = filmService.findById(id);
-            Set<Long> idsActeursFilm = film.getActeurs().stream().map(Acteur::getId).collect(Collectors.toSet());
+            Set<Long> filmActorIds = film.getActors().stream().map(Actor::getId).collect(Collectors.toSet());
             // tous les acteurs, ceux du film en premier, puis par ordre alphabétique
-            List<Acteur> acteurs = acteurService.findAll().stream()
-                .sorted(Comparator.comparing((Acteur a) -> !idsActeursFilm.contains(a.getId()))
-                    .thenComparing(Acteur::getNom, String.CASE_INSENSITIVE_ORDER)
-                    .thenComparing(Acteur::getPrenom, String.CASE_INSENSITIVE_ORDER))
+            List<Actor> actors = actorService.findAll().stream()
+                .sorted(Comparator.comparing((Actor a) -> !filmActorIds.contains(a.getId()))
+                    .thenComparing(Actor::getLastName, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(Actor::getFirstName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
             model.addAttribute("film", film);
-            model.addAttribute("acteurs", acteurs);
-            model.addAttribute("idsActeursFilm", idsActeursFilm);
-        } catch (RegleMetierException e) {
-            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+            model.addAttribute("actors", actors);
+            model.addAttribute("filmActorIds", filmActorIds);
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/films";
         }
-        return "films/modifierFilm";
+        return "films/editFilm";
     }
 
     @GetMapping("/rechercher") // GET /films/rechercher?nom=...
-    public String rechercher(@RequestParam String nom, Model model) {
-        List<Film> films = filmService.rechercherParNom(nom);
+    public String search(@RequestParam("nom") String title, Model model) {
+        List<Film> films = filmService.searchByTitle(title);
         model.addAttribute("films", films);
-        return "films/liste";
+        return "films/list";
     }
-    
-    
-    
-    
+
+
+
+
 
 }

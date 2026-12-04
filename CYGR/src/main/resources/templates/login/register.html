@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un compte</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/login}" class="back-link">← Retour à la connexion</a>
+
+        <div class="page-head">
+            <h1>Créer un compte</h1>
+        </div>
+
+        <div th:replace="~{fragments/messages :: messages}"></div>
+
+        <form class="form" th:action="@{/inscription}" th:object="${registration}" method="post">
+            <div class="field">
+                <label for="lastName">Nom</label>
+                <input type="text" required th:field="*{lastName}">
+                <p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+            </div>
+            <div class="field">
+                <label for="firstName">Prénom</label>
+                <input type="text" required th:field="*{firstName}">
+                <p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" required th:field="*{email}">
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+            <div class="field">
+                <label for="birthDate">Date de naissance</label>
+                <input type="date" required th:field="*{birthDate}" th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                <p class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe (8 caractères minimum)</label>
+                <!-- pas de th:field : on ne renvoie jamais le mot de passe dans la page -->
+                <input type="password" id="password" name="password" required minlength="8" maxlength="72">
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+            <div class="checkbox-field">
+                <input type="checkbox" id="student" th:field="*{student}">
+                <label for="student">Étudiant</label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Créer mon compte</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

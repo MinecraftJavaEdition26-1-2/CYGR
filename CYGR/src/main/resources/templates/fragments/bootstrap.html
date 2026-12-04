@@ -6,19 +6,19 @@
 <body>
     <!-- Fenêtre de confirmation -->
     <th:block th:fragment="confirmation">
-        <div class="modal fade" id="modaleConfirmation" data-bs-theme="dark" tabindex="-1"
-             aria-labelledby="modaleTitre" aria-describedby="modaleMessage" aria-hidden="true">
+        <div class="modal fade" id="confirmationModal" data-bs-theme="dark" tabindex="-1"
+             aria-labelledby="modalTitle" aria-describedby="modalMessage" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="modaleTitre">Confirmation</h2>
+                        <h2 class="modal-title fs-5" id="modalTitle">Confirmation</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
-                    <div class="modal-body" id="modaleMessage">Confirmer cette action ?</div>
+                    <div class="modal-body" id="modalMessage">Confirmer cette action ?</div>
                     <div class="modal-footer">
                         <!-- « Retour » et pas « Annuler » : ambigu quand on annule une réservation -->
                         <button type="button" class="btn" data-bs-dismiss="modal">Retour</button>
-                        <button type="button" class="btn btn-danger" id="modaleConfirmer">Confirmer</button>
+                        <button type="button" class="btn btn-danger" id="modalConfirm">Confirmer</button>
                     </div>
                 </div>
             </div>
@@ -26,22 +26,22 @@
 
         <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
         <script>
-            const modale = document.getElementById('modaleConfirmation');
-            const boutonConfirmer = document.getElementById('modaleConfirmer');
-            let formulaireAEnvoyer = null;
+            const modal = document.getElementById('confirmationModal');
+            const confirmButton = document.getElementById('modalConfirm');
+            let formToSubmit = null;
 
             // Bootstrap déclenche show.bs.modal à l'ouverture ; relatedTarget = le bouton cliqué
-            modale.addEventListener('show.bs.modal', (event) => {
-                const bouton = event.relatedTarget;
-                formulaireAEnvoyer = bouton.closest('form');
-                document.getElementById('modaleMessage').textContent = bouton.dataset.bsMessage;
-                boutonConfirmer.disabled = false;
+            modal.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                formToSubmit = button.closest('form');
+                document.getElementById('modalMessage').textContent = button.dataset.bsMessage;
+                confirmButton.disabled = false;
             });
 
             // Le formulaire n'est envoyé qu'ici
-            boutonConfirmer.addEventListener('click', () => {
-                boutonConfirmer.disabled = true; // un double-clic n'envoie pas la demande deux fois
-                formulaireAEnvoyer.submit();
+            confirmButton.addEventListener('click', () => {
+                confirmButton.disabled = true; // un double-clic n'envoie pas la demande deux fois
+                formToSubmit.submit();
             });
         </script>
     </th:block>

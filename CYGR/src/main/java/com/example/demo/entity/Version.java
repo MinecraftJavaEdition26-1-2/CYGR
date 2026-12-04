@@ -4,13 +4,13 @@ public enum Version {
     VF("VF"),
     VO("VOST");
 
-    private final String libelle;
+    private final String label;
 
-    Version(String libelle) {
-        this.libelle = libelle;
+    Version(String label) {
+        this.label = label;
     }
 
-    public String getLibelle() {
-        return libelle;
+    public String getLabel() {
+        return label;
     }
 }

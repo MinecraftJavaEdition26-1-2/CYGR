@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="https://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supprimer un film</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main class="container page">
+        <a th:href="@{/films}" class="back-link">← Retour à la liste des films</a>
+
+        <div class="page-head">
+            <h1>Supprimer un film</h1>
+        </div>
+
+        <div class="line-list">
+            <form class="line" th:action="@{/films/supprimer}" th:each="film : ${films}" method="post">
+                <input type="hidden" name="id" th:value="${film.id}">
+                <div class="poster"><img th:src="${film.poster}" th:alt="${film.title}"></div>
+                <div class="line-text">
+                    <span class="line-title" th:text="${film.title}">Nom du film</span>
+                    <span class="line-meta"><span th:text="${film.releaseYear}">2010</span> · <span th:text="${film.duration}">148</span> min</span>
+                </div>
+                <button type="submit" class="btn btn-danger">Supprimer ce film</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
